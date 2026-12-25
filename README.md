@@ -21,10 +21,17 @@ Together, these maps illustrate how institutional governance, information manage
 
 ## Architecture Maps
 
-| 01. Information Loop Map | 02. Governance Ecosystem Map | 03. Technical Architecture Map |
-|:---:|:---:|:---:|
-| [<img src="images/01-InformationLoopMap.png" width="300" alt="I2EA Information Loop Map">](images/01-InformationLoopMap.png) | [<img src="images/02-GovernanceEcosystemMap.png" width="300" alt="I2EA Governance Ecosystem Map">](images/02-GovernanceEcosystemMap.png) | [<img src="images/03-TechnicalArchitectureMap.png" width="300" alt="I2EA Technical Architecture Map">](images/03-TechnicalArchitectureMap.png) |
-| Information structures and operational flows | Institutional governance and coordination | Technical implementation and execution controls |
+| 01. Technical Architecture Map | 02. Information Loop Map |
+| :---: | :---: |
+| [![Technical Architecture Map](images/tech-map.SVG)](images/tech-map.SVG) | [![Information Loop Map](images/info-map.SVG)](images/info-map.SVG) |
+| Technical implementation and execution controls | Information structures and operational flows |
+| Publication: Coming Soon | [Research Paper on Zenodo](https://zenodo.org/records/24299727) |
+
+| 03. Organizational Governance Map | 04. Societal Governance Map |
+| :---: | :---: |
+| [![Organizational Governance Map](images/o-gov-map.SVG)](images/o-gov-map.SVG) | [![Societal Governance Map](images/s-gov-map.SVG)](images/s-gov-map.SVG) |
+| Organizational governance and accountability | Societal governance and institutional coordination |
+| [Research Paper on Zenodo](ORGANIZATIONAL_ZENODO_URL) | [Research Paper on Zenodo](SOCIETAL_ZENODO_URL) |
 
 *Click any image to view the full-size map.*
 
