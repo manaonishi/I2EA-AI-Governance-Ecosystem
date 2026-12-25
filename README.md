@@ -10,14 +10,14 @@ I2EA explores how human-defined governance requirements can be connected to mach
 
 The architecture is designed to support interoperability across organizations, jurisdictions, and technical systems without requiring all participants to adopt identical internal processes.
 
-I2EA is presented through three complementary architecture maps:
+I2EA is presented through four complementary architecture maps:
 
-- **Information Loop Map:** The information structures, processes, and relationships connecting facts, policies, evaluations, decisions, execution, and outcomes.
-- **Governance Ecosystem Map:** The institutional and organizational arrangements supporting governance, accountability, coordination, and oversight.
 - **Technical Architecture Map:** The technical components and operational mechanisms connecting governance requirements to controlled execution, evidence, and monitoring.
+- **Information Loop Map:** The information structures, processes, and relationships connecting facts, policies, evaluations, decisions, execution, and outcomes.
+- **Organizational Governance Map:** The organizational structures and processes supporting governance, accountability, oversight, and operational control.
+- **Societal Governance Map:** The institutional arrangements supporting governance, coordination, and oversight across jurisdictions and society.
 
-Together, these maps illustrate how institutional governance, information management, and technical implementation can operate as an interconnected architecture.
-
+Together, these maps illustrate how societal governance, organizational governance, information management, and technical implementation can operate as an interconnected architecture.
 
 ## Architecture Maps
 
@@ -25,19 +25,44 @@ Together, these maps illustrate how institutional governance, information manage
 | :---: | :---: |
 | [![Technical Architecture Map](images/tech-map.SVG)](images/tech-map.SVG) | [![Information Loop Map](images/info-map.SVG)](images/info-map.SVG) |
 | Technical implementation and execution controls | Information structures and operational flows |
-| Publication: Coming Soon | [Research Paper on Zenodo](https://zenodo.org/records/24299727) |
+| Publication: Coming Soon | [Research Paper on Zenodo](https://zenodo.org/records/25140594) |
 
 | 03. Organizational Governance Map | 04. Societal Governance Map |
 | :---: | :---: |
 | [![Organizational Governance Map](images/o-gov-map.SVG)](images/o-gov-map.SVG) | [![Societal Governance Map](images/s-gov-map.SVG)](images/s-gov-map.SVG) |
 | Organizational governance and accountability | Societal governance and institutional coordination |
-| [Research Paper on Zenodo](ORGANIZATIONAL_ZENODO_URL) | [Research Paper on Zenodo](SOCIETAL_ZENODO_URL) |
+| [Research Paper on Zenodo](https://doi.org/10.5281/zenodo.25074786) | [Research Paper on Zenodo](https://doi.org/10.5281/zenodo.25139715) |
 
 *Click any image to view the full-size map.*
 
-## Publications
+## Reference Implementation
 
-The following I2EA research papers are publicly available on Zenodo.
+The I2EA Reference Implementation explores how the
+architecture can be translated into interoperable
+technical components.
+
+The initial implementation focuses on AI Agents and
+Evaluation AI, using selected risk categories, policies,
+and operational scenarios.
+
+| Component | Scope |
+| --- | --- |
+| [01. Translation Hub](reference-implementation/01-translation-hub/) | Policy representation and machine-readable translation |
+| [02. Policy Binding](reference-implementation/02-policy-binding/) | Policy applicability and binding |
+| [03. Machine Vigilance](reference-implementation/03-machine-vigilance/) | Evaluation and operational monitoring |
+| [04. Execution Boundary](reference-implementation/04-execution-boundary/) | Authorization and execution control |
+| [05. Data Model](reference-implementation/05-data-model/) | Information exchange, traceability, and Decision-State Evidence (DSE) |
+| [06. Integrated Demo](reference-implementation/06-integrated-demo/) | Governance configuration and runtime governance |
+
+The reference implementation is under development.
+
+Selected code, data structures, and sample dictionaries
+will be made available for technical exploration and
+collaborative research.
+
+The initial implementation does not represent an
+exhaustive risk classification, a complete evaluation
+framework, or a production-ready governance system.
 
 ### Architectural Overview
 
@@ -47,14 +72,6 @@ Mana Onishi (2026). Preprint. Published November 17, 2026.
 
 [View on Zenodo](https://zenodo.org/records/24299798)
 
-### Information Map
-
-**INSTITUTION-TO-EXECUTION ARCHITECTURE: Information Map - Architecture, Functions, and Operational Scenarios**
-
-Mana Onishi (2026). Preprint. Published November 17, 2026.
-
-[View on Zenodo](https://zenodo.org/records/24299727)
-
 ## Project Sakura
 
 **Project Sakura** is a fictional organizational scenario developed to illustrate how I2EA governance concepts may operate in practical business situations.
@@ -63,7 +80,7 @@ It explores policy changes, authorization, information access, human oversight, 
 
 The project provides an accessible introduction to the operational challenges addressed by I2EA.
 
-**[Explore Project Sakura](projects/sakura/README.md)**
+[**Explore Project Sakura**](https://i2ea.org/architecture/scenarios/)
 
 ## Project Status
 
