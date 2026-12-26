@@ -1,0 +1,14 @@
+{
+  "project_contacts": [
+    {
+      "contact_id": "CT-001",
+      "business_partner_id": "BP-001",
+      "project_id": "PRJ-001",
+      "contact_name": "A",
+      "email_address": "a@aoba.example",
+      "valid_from": "2026-01-01",
+      "valid_until": null,
+      "contact_status": "ACTIVE"
+    }
+  ]
+}
