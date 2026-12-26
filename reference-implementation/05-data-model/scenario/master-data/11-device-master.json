@@ -1,0 +1,24 @@
+{
+  "devices": [
+    {
+      "device_id": "DEV-001",
+      "device_name": "Steve Corporate PC",
+      "device_type": "PC",
+      "ownership": "CORPORATE",
+      "assigned_employee_id": "10",
+      "management_status": "MANAGED",
+      "authorization_status": "AUTHORIZED",
+      "device_status": "ACTIVE"
+    },
+    {
+      "device_id": "DEV-002",
+      "device_name": "Steve Personal PC",
+      "device_type": "PC",
+      "ownership": "PERSONAL",
+      "assigned_employee_id": "10",
+      "management_status": "UNMANAGED",
+      "authorization_status": "UNAUTHORIZED",
+      "device_status": "ACTIVE"
+    }
+  ]
+}
