@@ -1,0 +1,22 @@
+{
+  "documents": [
+    {
+      "document_id": "DOC-001",
+      "document_name": "Parts_List.xlsx",
+      "folder_id": "FLD-001",
+      "document_version": "1.0",
+      "document_status": "ACTIVE",
+      "source_document_id": null,
+      "source_document_version": null
+    },
+    {
+      "document_id": "DOC-002",
+      "document_name": "Parts_List.xlsx",
+      "folder_id": "FLD-002",
+      "document_version": "1.0",
+      "document_status": "ACTIVE",
+      "source_document_id": "DOC-001",
+      "source_document_version": "1.0"
+    }
+  ]
+}
