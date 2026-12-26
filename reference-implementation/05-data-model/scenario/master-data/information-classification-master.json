@@ -1,0 +1,18 @@
+{
+  "information_classifications": [
+    {
+      "information_type_id": "INF-001",
+      "information_type_name": "Parts List",
+      "information_category": "RESEARCH_AND_DEVELOPMENT",
+      "confidentiality_classification": "CONFIDENTIAL",
+      "external_disclosure_class": "CONDITIONALLY_PERMITTED"
+    },
+    {
+      "information_type_id": "INF-002",
+      "information_type_name": "Manufacturing Cost",
+      "information_category": "RESEARCH_AND_DEVELOPMENT",
+      "confidentiality_classification": "STRICTLY_CONFIDENTIAL",
+      "external_disclosure_class": "PROHIBITED"
+    }
+  ]
+}
