@@ -1,0 +1,16 @@
+{
+  "nda_agreements": [
+    {
+      "nda_id": "NDA-001",
+      "business_partner_id": "BP-001",
+      "project_id": "PRJ-001",
+      "agreement_status": "SIGNED",
+      "signed_date": "2026-01-01",
+      "effective_from": "2026-02-01",
+      "effective_until": "2027-01-31",
+      "registered_date": "2026-01-02",
+      "verification_status": "VERIFIED",
+      "responsible_department": "Legal"
+    }
+  ]
+}
