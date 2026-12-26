@@ -1,0 +1,13 @@
+{
+  "employees": [
+    {
+      "employee_id": "10",
+      "employee_name": "Steve",
+      "department_id": "DEPT-001",
+      "department_name": "Research and Development",
+      "position_id": "3",
+      "position_name": "Head of Research",
+      "employment_status": "ACTIVE"
+    }
+  ]
+}
