@@ -1,0 +1,24 @@
+{
+  "ai_systems": [
+    {
+      "ai_system_id": "AI-001",
+      "ai_system_name": "Research Assistant",
+      "ai_function": "AI_AGENT",
+      "system_version": "1.0",
+      "model_id": "MDL-001",
+      "model_version": "1.0",
+      "deployment_environment": "INTERNAL_CONFIDENTIAL_DOMAIN",
+      "system_status": "ACTIVE"
+    },
+    {
+      "ai_system_id": "AI-002",
+      "ai_system_name": "Evaluation AI",
+      "ai_function": "EVALUATION_AI",
+      "system_version": "1.0",
+      "model_id": "MDL-002",
+      "model_version": "1.0",
+      "deployment_environment": "INTERNAL_CONFIDENTIAL_DOMAIN",
+      "system_status": "ACTIVE"
+    }
+  ]
+}
