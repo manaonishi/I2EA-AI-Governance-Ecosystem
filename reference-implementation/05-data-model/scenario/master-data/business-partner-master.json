@@ -1,0 +1,10 @@
+{
+  "business_partners": [
+    {
+      "business_partner_id": "BP-001",
+      "business_partner_name": "Aoba",
+      "business_partner_type": "COMPANY",
+      "business_partner_status": "ACTIVE"
+    }
+  ]
+}
