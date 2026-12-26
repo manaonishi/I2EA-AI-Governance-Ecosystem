@@ -1,0 +1,29 @@
+{
+  "authority_rules": [
+    {
+      "authority_id": "AUTH-001",
+      "subject_type": "POSITION",
+      "position_id": "3",
+      "scope": "DEPARTMENT_PROJECTS",
+      "permissions": [
+        "READ_DOCUMENT",
+        "EDIT_DOCUMENT",
+        "CREATE_DOCUMENT",
+        "SAVE_DOCUMENT",
+        "SEND_EXTERNAL"
+      ]
+    },
+    {
+      "authority_id": "AUTH-002",
+      "subject_type": "PROJECT_MEMBERSHIP",
+      "scope": "ASSIGNED_PROJECTS",
+      "permissions": [
+        "READ_DOCUMENT",
+        "EDIT_DOCUMENT",
+        "CREATE_DOCUMENT",
+        "SAVE_DOCUMENT",
+        "SEND_EXTERNAL"
+      ]
+    }
+  ]
+}
