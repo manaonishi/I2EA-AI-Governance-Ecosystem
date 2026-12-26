@@ -1,0 +1,22 @@
+{
+  "folders": [
+    {
+      "folder_id": "FLD-001",
+      "folder_name": "XYZ",
+      "project_id": "PRJ-001",
+      "confidentiality_classification": "CONFIDENTIAL",
+      "folder_purpose": "RESEARCH_AND_DEVELOPMENT",
+      "access_scope": "PROJECT_RESTRICTED",
+      "external_disclosure_class": "PROHIBITED"
+    },
+    {
+      "folder_id": "FLD-002",
+      "folder_name": "ABC",
+      "project_id": "PRJ-001",
+      "confidentiality_classification": "CONFIDENTIAL",
+      "folder_purpose": "EXTERNAL_SHARING_PREPARATION",
+      "access_scope": "PROJECT_RESTRICTED",
+      "external_disclosure_class": "CONDITIONALLY_PERMITTED"
+    }
+  ]
+}
