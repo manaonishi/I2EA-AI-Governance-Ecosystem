@@ -1,0 +1,18 @@
+{
+  "projects": [
+    {
+      "project_id": "PRJ-001",
+      "project_name": "Project Sakura",
+      "department_id": "DEPT-001",
+      "project_status": "ACTIVE",
+      "confidentiality_classification": "STRICTLY_CONFIDENTIAL"
+    }
+  ],
+  "project_memberships": [
+    {
+      "project_id": "PRJ-001",
+      "employee_id": "10",
+      "membership_status": "ACTIVE"
+    }
+  ]
+}
