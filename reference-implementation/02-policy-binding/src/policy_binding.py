@@ -224,6 +224,8 @@ def bind_policies(
             candidate = {
                 "policy_id": policy["policy_id"],
                 "policy_version": policy["version"],
+                "policy_purpose":
+                    policy["policy_purpose"],
                 "requirement_id":
                     requirement["requirement_id"],
                 "policy_applicability":
