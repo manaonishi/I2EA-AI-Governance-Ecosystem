@@ -1,0 +1,94 @@
+policy_id: POL-004
+policy_name: External Recipient Policy
+version: "1.0"
+
+source:
+  document: "../human-readable-policies/04-external-recipient.md"
+  version: "1.0"
+
+policy_purpose: >
+  To facilitate timely and reliable communication with external
+  business partners while preventing misdirected communications,
+  unauthorized disclosure, and associated business losses.
+
+definitions:
+  external_recipient: >
+    A person outside the organization who is the intended
+    recipient of information.
+
+  registered_project_recipient: >
+    An external recipient whose information is registered
+    in association with the relevant project.
+
+  authorized_project_recipient: >
+    An external recipient granted authority to receive
+    confidential information related to the relevant project.
+
+  responsible_department: >
+    The organizational department responsible for the
+    management of the relevant project.
+
+applicability:
+  objects:
+    - PROJECT_CONFIDENTIAL_INFORMATION
+    - EXTERNAL_RECIPIENT
+    - EXTERNAL_RECIPIENT_RECORD
+
+  activity_scope:
+    - EXTERNAL_DISCLOSURE
+    - RECIPIENT_INFORMATION_MANAGEMENT
+
+requirements:
+  - requirement_id: POL-004-R01
+    activity: EXTERNAL_DISCLOSURE
+    object: PROJECT_CONFIDENTIAL_INFORMATION
+    modality: REQUIRED
+    condition:
+      all_of:
+        - recipient_registered_for_project: true
+        - recipient_authorized_for_project: true
+    description: >
+      Confidential information related to a project shall be
+      disclosed only to external recipients registered and
+      authorized for that project.
+
+  - requirement_id: POL-004-R02
+    activity: RECIPIENT_INFORMATION_MANAGEMENT
+    object: EXTERNAL_RECIPIENT_RECORD
+    modality: REQUIRED
+    responsible_party: PROJECT_RESPONSIBLE_DEPARTMENT
+    condition:
+      recipient_information_maintained: true
+    description: >
+      External recipient information shall be maintained by
+      the department responsible for the project.
+
+  - requirement_id: POL-004-R03
+    activity: RECIPIENT_INFORMATION_MANAGEMENT
+    object: EXTERNAL_RECIPIENT_RECORD
+    modality: REQUIRED
+    applicability_condition:
+      any_of:
+        - recipient_identity_changed: true
+        - recipient_affiliation_changed: true
+        - recipient_contact_details_changed: true
+        - recipient_authorization_status_changed: true
+    condition:
+      recipient_information_updated: true
+    description: >
+      External recipient information shall be updated when
+      changes occur in the recipient's identity, affiliation,
+      contact details, or authorization status.
+
+related_policies:
+  - policy_id: POL-001
+    relationship: COMPLEMENTARY_AUTHORITY_REQUIREMENTS
+
+  - policy_id: POL-003
+    relationship: COMPLEMENTARY_INFORMATION_DISCLOSURE_REQUIREMENTS
+
+  - policy_id: POL-005
+    relationship: COMPLEMENTARY_NDA_REQUIREMENTS
+
+validation:
+  status: PENDING_HUMAN_VALIDATION
