@@ -124,3 +124,14 @@ Policy Purpose provides the reference for understanding why those boundaries exi
 
 Maintaining both elements enables I2EA to support flexible and effective AI operations while preserving accountable and controlled governance.
 
+## 9. Policy Change and Impact Analysis
+
+Structured policy representation and explicit relationships between governance components facilitate impact analysis when a policy is introduced, amended, or withdrawn.
+
+Policy identifiers, version information, and dependency relationships enable the systematic identification of potentially affected policies, evaluation configurations, AI systems, operational processes, execution controls, and validation requirements.
+
+Explicit dependencies can be identified through deterministic reference tracking, while AI can assist in identifying implicit relationships and potential impacts that are not captured by predefined dependencies.
+
+The results of impact analysis support targeted revision, revalidation, and approval of affected components without requiring unnecessary reassessment of unrelated components.
+
+AI-assisted impact analysis does not replace the responsibility of authorized personnel to confirm the scope and adequacy of the identified impacts.
