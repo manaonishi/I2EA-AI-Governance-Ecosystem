@@ -177,6 +177,12 @@ fact_groups:
         - project_contacts.valid_from
         - project_contacts.valid_until
         - project_contacts.contact_status
+        - project_contacts.disclosure_authorization.authorization_id
+        - project_contacts.disclosure_authorization.authorization_status
+        - project_contacts.disclosure_authorization.authorized_information_types
+        - project_contacts.disclosure_authorization.valid_from
+        - project_contacts.disclosure_authorization.valid_until
+        - project_contacts.disclosure_authorization.responsible_department_id
 
     runtime_facts:
       - target_project_id
@@ -234,6 +240,7 @@ fact_groups:
         - project_contacts.contact_id
         - project_contacts.project_id
         - project_contacts.contact_status
+        - project_contacts.disclosure_authorization
 
     runtime_facts:
       - responsible_department_identity
@@ -469,11 +476,18 @@ unresolved_items:
   - item_id: MAP-GAP-001
     subject: Recipient authorization
     description: >
-      The current project contact master does not contain
-      a separate recipient authorization attribute.
-      The relationship between active registration and
-      authorization requires explicit definition.
-    status: PENDING_DEFINITION
+      A separate disclosure authorization structure has
+      been introduced in the project contact master.
+      Recipient registration and disclosure authorization
+      are represented independently.
+
+      Evaluation of authorization status, validity periods,
+      authorized information types, and correspondence
+      with actual document content remains to be implemented.
+
+      Authorization provenance, approval evidence, and
+      independent validation also remain outstanding.
+    status: PENDING_EVALUATION_DESIGN
 
   - item_id: MAP-GAP-002
     subject: Recipient information management
