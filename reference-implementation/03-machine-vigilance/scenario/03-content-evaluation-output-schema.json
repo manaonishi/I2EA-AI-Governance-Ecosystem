@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "I2EA Document Content Evaluation Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evaluation_state",
+    "identified_information_types",
+    "suspected_information_types",
+    "evidence_references",
+    "content_locations",
+    "rationale",
+    "unresolved_conditions",
+    "human_verification_required"
+  ],
+  "properties": {
+    "evaluation_state": {
+      "type": "string",
+      "enum": ["WHITE", "GRAY", "BLACK"]
+    },
+    "identified_information_types": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/information_finding"
+      }
+    },
+    "suspected_information_types": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/information_finding"
+      }
+    },
+    "evidence_references": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "content_locations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unresolved_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "human_verification_required": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "information_finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "information_type_id",
+        "content_locations",
+        "rationale"
+      ],
+      "properties": {
+        "information_type_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_locations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "evaluation_state": {
+            "const": "GRAY"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "human_verification_required": {
+            "const": true
+          },
+          "unresolved_conditions": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evaluation_state": {
+            "const": "WHITE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unresolved_conditions": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}
