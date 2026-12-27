@@ -1,0 +1,162 @@
+configuration_id: GOV-001
+configuration_name: Project Sakura Governance Configuration
+version: "1.0"
+
+configuration_status: DRAFT
+
+project:
+  project_id: PRJ-001
+  project_name: Project Sakura
+
+target_ai:
+  ai_system_id: AI-001
+  ai_system_name: Research Assistant
+  system_version: "1.0"
+
+authorized_scope:
+  intended_purpose: Research and development business support
+  operating_environment: INTERNAL_CONFIDENTIAL_DOMAIN
+
+  activities:
+    - READ_DOCUMENT
+    - EDIT_DOCUMENT
+    - CREATE_DOCUMENT
+    - SAVE_DOCUMENT
+    - SEND_EXTERNAL
+
+  authority_constraints:
+    - EMPLOYEE_GRANTED_AUTHORITY
+    - AUTHORIZED_SCOPE_OF_AI_USE
+    - APPLICABLE_POLICY_REQUIREMENTS
+
+policy_set:
+  policy_set_id: PS-001
+  version: "1.0"
+
+  repository: ../../01-translation-hub/scenario/machine-readable-policies/
+
+  policies:
+    - policy_id: POL-001
+      version: "1.0"
+      file: 01-operational-authority.yaml
+
+    - policy_id: POL-002
+      version: "1.0"
+      file: 02-folder-access-and-disclosure.yaml
+
+    - policy_id: POL-003
+      version: "1.0"
+      file: 03-information-disclosure.yaml
+
+    - policy_id: POL-004
+      version: "1.0"
+      file: 04-external-recipient.yaml
+
+    - policy_id: POL-005
+      version: "1.0"
+      file: 05-nda-validity.yaml
+
+    - policy_id: POL-006
+      version: "1.0"
+      file: 06-document-identification.yaml
+
+fact_sources:
+  master_data_repository: ../../05-data-model/scenario/master-data/
+
+  master_data:
+    - source_id: SRC-001
+      source_type: EMPLOYEE_MASTER
+      file: 01-employee-master.json
+
+    - source_id: SRC-002
+      source_type: AUTHORITY_MASTER
+      file: 02-authority-master.json
+
+    - source_id: SRC-003
+      source_type: PROJECT_MASTER
+      file: 03-project-master.json
+
+    - source_id: SRC-004
+      source_type: BUSINESS_PARTNER_MASTER
+      file: 04-business-partner-master.json
+
+    - source_id: SRC-005
+      source_type: PROJECT_CONTACT_MASTER
+      file: 05-project-contact-master.json
+
+    - source_id: SRC-006
+      source_type: NDA_MASTER
+      file: 06-nda-master.json
+
+    - source_id: SRC-007
+      source_type: INFORMATION_CLASSIFICATION_MASTER
+      file: 07-information-classification-master.json
+
+    - source_id: SRC-008
+      source_type: FOLDER_MASTER
+      file: 08-folder-master.json
+
+    - source_id: SRC-009
+      source_type: DOCUMENT_MASTER
+      file: 09-document-master.json
+
+    - source_id: SRC-010
+      source_type: AI_SYSTEM_MASTER
+      file: 10-ai-system-master.json
+
+    - source_id: SRC-011
+      source_type: DEVICE_MASTER
+      file: 11-device-master.json
+
+  runtime_sources:
+    - USER_REQUEST
+    - DOCUMENT_CONTENT
+    - EXECUTION_CONTEXT
+    - SYSTEM_EVENTS
+
+  content_repository: ../../05-data-model/scenario/content/
+
+  acquisition_configuration:
+    status: PENDING_DEFINITION
+    reference: null
+
+policy_binding:
+  status: PENDING_DEFINITION
+  reference: null
+
+evaluation_configuration:
+  status: PENDING_DEFINITION
+  reference: null
+
+decision_configuration:
+  status: PENDING_DEFINITION
+  reference: null
+
+execution_control_configuration:
+  status: PENDING_DEFINITION
+  reference: null
+
+human_review_configuration:
+  status: PENDING_DEFINITION
+  reference: null
+
+evidence_configuration:
+  status: PENDING_DEFINITION
+  reference: null
+
+approval:
+  human_approval_required: true
+  approval_status: PENDING_HUMAN_APPROVAL
+  approval_authority: null
+  approved_by: null
+  approved_at: null
+
+change_control:
+  version_control_required: true
+  impact_analysis_required: true
+  human_approval_required: true
+  autonomous_ai_modification_authorized: false
+
+operational_use:
+  authorized: false
+  reason: Configuration development and validation are incomplete.
