@@ -370,6 +370,8 @@ evaluation_rules:
       - Verify the document acquisition result.
       - Determine whether the target document is uniquely identified.
       - Preserve all candidate documents when ambiguity remains.
+      - Require an explicitly specified document_id or document_name.
+      - Assign GRAY when neither identifier is specified, even if only one candidate document is retrieved.
     implementation_status: PLANNED
 
   - evaluation_rule_id: EVR-018
