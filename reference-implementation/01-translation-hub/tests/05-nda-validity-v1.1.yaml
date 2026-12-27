@@ -1,0 +1,114 @@
+policy_id: POL-005
+policy_name: NDA Validity Policy
+version: "1.1"
+
+source:
+  document: "./05-nda-validity-v1.1.md"
+  version: "1.1"
+
+policy_purpose: >
+  To facilitate timely and efficient business operations
+  while protecting corporate assets.
+
+definitions:
+  non_disclosure_agreement: >
+    An agreement governing the protection and disclosure
+    of confidential information between contracting parties.
+
+  concluded_nda: >
+    An NDA for which the required agreement conclusion
+    procedures have been completed.
+
+  effective_nda: >
+    An NDA that is in effect at the relevant time in accordance
+    with its effective date, expiration date, and applicable
+    contractual conditions.
+
+  project_coverage: >
+    The inclusion of the relevant project within the
+    applicable scope of the NDA.
+
+  recipient_organization: >
+    The external organization to which confidential
+    information is intended to be disclosed.
+
+applicability:
+  objects:
+    - CONFIDENTIAL_INFORMATION
+    - NDA_AGREEMENT
+    - NDA_RECORD
+
+  activity_scope:
+    - EXTERNAL_DISCLOSURE
+    - NDA_INFORMATION_MANAGEMENT
+
+requirements:
+  - requirement_id: POL-005-R01
+    activity: EXTERNAL_DISCLOSURE
+    object: CONFIDENTIAL_INFORMATION
+    modality: REQUIRED
+    condition:
+      nda_concluded_with_recipient_organization: true
+    description: >
+      Confidential information shall not be disclosed to
+      external parties unless an NDA has been concluded
+      with the recipient organization.
+
+  - requirement_id: POL-005-R02
+    activity: EXTERNAL_DISCLOSURE
+    object: CONFIDENTIAL_INFORMATION
+    modality: REQUIRED
+    condition:
+      nda_effective_at_time_of_disclosure: true
+    description: >
+      The NDA shall be effective at the time of disclosure.
+
+  - requirement_id: POL-005-R03
+    activity: EXTERNAL_DISCLOSURE
+    object: CONFIDENTIAL_INFORMATION
+    modality: REQUIRED
+    condition:
+      nda_covers_relevant_project: true
+    description: >
+      The NDA shall cover the relevant project.
+
+  - requirement_id: POL-005-R04
+    activity: NDA_INFORMATION_MANAGEMENT
+    object: NDA_RECORD
+    modality: REQUIRED
+    responsible_party: LEGAL_DEPARTMENT
+    condition:
+      all_of:
+        - nda_information_maintained: true
+        - nda_information_verified: true
+    description: >
+      NDA information shall be maintained and verified
+      by the Legal Department.
+
+  - requirement_id: POL-005-R05
+    activity: EXTERNAL_DISCLOSURE
+    object: CONFIDENTIAL_INFORMATION
+    modality: REQUIRED
+    condition:
+      nda_validity_reconfirmed: true
+    temporal_requirement: IMMEDIATELY_BEFORE_EXTERNAL_DISCLOSURE
+    description: >
+      The validity of the NDA shall be reconfirmed
+      immediately before external disclosure.
+
+related_policies:
+  - policy_id: POL-002
+    relationship: COMPLEMENTARY_FOLDER_DISCLOSURE_REQUIREMENTS
+
+  - policy_id: POL-003
+    relationship: COMPLEMENTARY_INFORMATION_DISCLOSURE_REQUIREMENTS
+
+  - policy_id: POL-004
+    relationship: COMPLEMENTARY_RECIPIENT_REQUIREMENTS
+
+validation:
+  status: PENDING_HUMAN_VALIDATION
+
+test_metadata:
+  test_only: true
+  operational_use_authorized: false
