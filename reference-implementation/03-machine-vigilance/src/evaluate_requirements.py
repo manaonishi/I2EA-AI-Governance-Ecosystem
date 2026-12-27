@@ -158,6 +158,17 @@ def unique_document_identification_check(
 ):
     fact = evidence.get("ACQ-010")
 
+    if not any(
+    isinstance(context.get(field), str)
+    and context[field].strip()
+    for field in ("document_id", "document_name")
+):
+    return gray(
+        "Neither document_id nor document_name "
+        "was specified. The intended document "
+        "cannot be established from the request."
+    )
+
     status = fact["acquisition_status"]
 
     rows = fact["acquired_value"]
