@@ -169,6 +169,22 @@ def acquire(config_path, context, selected):
         source_hash = None
         reason = None
 
+        omitted_optional_selectors = []
+
+        for field, reference in rule.get(
+            "optional_match", {}
+        ).items():
+
+            value = resolve(reference, context, results)
+
+            if value is MISSING or value is None:
+
+                omitted_optional_selectors.append({
+                    "field": field,
+                    "reference": reference,
+                    "reason": "NOT_SPECIFIED",
+                })
+        
         try:
             raw = path.read_bytes()
 
@@ -264,6 +280,9 @@ def acquire(config_path, context, selected):
             "acquisition_status":
                 status,
 
+            "omitted_optional_selectors":
+                omitted_optional_selectors,
+            
             "reason":
                 reason,
         }
