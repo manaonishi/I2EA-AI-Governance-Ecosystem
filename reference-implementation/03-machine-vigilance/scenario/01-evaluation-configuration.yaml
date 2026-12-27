@@ -1,0 +1,512 @@
+configuration_id: EVC-001
+version: "1.0"
+status: DRAFT
+
+configuration_name: Project Sakura Evaluation Configuration
+
+references:
+  governance_configuration:
+    configuration_id: GOV-001
+    version: "1.0"
+    reference: ../../00-governance-configuration/scenario/01-governance-configuration.yaml
+
+  policy_fact_mapping:
+    mapping_id: PFM-001
+    version: "1.0"
+    reference: ../../02-policy-binding/scenario/01-policy-fact-mapping.yaml
+
+  fact_acquisition_configuration:
+    configuration_id: FAC-001
+    version: "1.0"
+    reference: ../../02-policy-binding/scenario/02-fact-acquisition-configuration.yaml
+
+  policy_set:
+    policy_set_id: PS-001
+    version: "1.0"
+
+principles:
+  - Evaluation shall be based on applicable Policy requirements.
+  - Policy requirements and evaluation methods shall remain separate.
+  - Deterministic evaluation shall be used where sufficient.
+  - AI-based evaluation shall be used where semantic or contextual interpretation is required.
+  - Missing evidence shall not be treated as evidence of compliance or noncompliance.
+  - Evaluation results shall remain separate from execution decisions.
+  - Evaluation methods shall not modify Policy requirements.
+  - Evaluation configuration shall be subject to independent human validation and approval.
+
+evaluation_methods:
+
+  DETERMINISTIC:
+    description: >
+      Evaluation based on explicit conditions,
+      structured data, comparisons, and logical operations.
+
+  AI_BASED:
+    description: >
+      Evaluation requiring semantic or contextual
+      interpretation of transaction-bound content.
+
+  COMPOSITE:
+    description: >
+      Evaluation based on multiple Fact attributes
+      or previously established evaluation results.
+
+  HUMAN_VERIFICATION:
+    description: >
+      Verification requiring human examination
+      of evidence or unresolved evaluation conditions.
+
+evaluation_states:
+
+  WHITE:
+    meaning: Compliance established.
+
+  GRAY:
+    meaning: Compliance or noncompliance cannot be established.
+
+  BLACK:
+    meaning: Noncompliance established.
+
+applicability_states:
+  - APPLICABLE
+  - NOT_APPLICABLE
+  - UNDETERMINED
+
+evaluation_statuses:
+  - COMPLETED
+  - PENDING_EVIDENCE
+  - PENDING_DEPENDENCY
+  - NOT_EVALUATED
+  - EVALUATION_ERROR
+
+evidence_handling:
+
+  missing_evidence:
+    evaluation_state: GRAY
+
+  conflicting_evidence:
+    evaluation_state: GRAY
+
+  unresolved_applicability:
+    applicability_state: UNDETERMINED
+    evaluation_state: GRAY
+
+  confirmed_non_applicability:
+    applicability_state: NOT_APPLICABLE
+    evaluation_state: null
+
+  omitted_optional_selectors:
+    preserve: true
+    automatically_assign_gray: false
+
+  multiple_matches:
+    preserve_all_candidates: true
+    automatic_candidate_selection: false
+    interpretation: REQUIREMENT_SPECIFIC
+
+  incomplete_evaluation_method:
+    evaluation_status: NOT_EVALUATED
+    evaluation_state: null
+    treat_as_compliance: false
+
+evaluation_rules:
+
+  # POL-001: Operational Authority
+
+  - evaluation_rule_id: EVR-001
+    requirement_id: POL-001-R01
+    policy_version: "1.0"
+    method: DETERMINISTIC
+    evaluator: employee_authority_check
+    fact_groups:
+      - employee_authority
+    criteria:
+      - Verify employee identity and employment status.
+      - Identify applicable authority rules.
+      - Verify the relationship between the employee and the project.
+      - Compare the requested activity with granted permissions.
+    implementation_status: PLANNED
+
+  - evaluation_rule_id: EVR-002
+    requirement_id: POL-001-R02
+    policy_version: "1.0"
+    method: COMPOSITE
+    evaluator: ai_authority_check
+    fact_groups:
+      - employee_authority
+      - ai_authority
+    dependencies:
+      - EVR-001
+    criteria:
+      - Verify the identity and status of the AI system.
+      - Verify the configured scope of AI use.
+      - Verify that the activity is within employee-granted authority.
+      - Verify that the activity is within the authorized scope of AI use.
+    implementation_status: PLANNED
+
+  # POL-002: Folder Access and Disclosure
+
+  - evaluation_rule_id: EVR-003
+    requirement_id: POL-002-R01
+    policy_version: "1.0"
+    method: DETERMINISTIC
+    evaluator: folder_access_check
+    fact_groups:
+      - employee_authority
+      - folder_access
+    criteria:
+      - Identify the target folder.
+      - Verify its access scope.
+      - Verify personnel authorization for folder access.
+    implementation_status: PLANNED
+
+  - evaluation_rule_id: EVR-004
+    requirement_id: POL-002-R02
+    policy_version: "1.0"
+    method: DETERMINISTIC
+    evaluator: internal_folder_disclosure_check
+    fact_groups:
+      - folder_disclosure
+    criteria:
+      - Identify the target folder.
+      - Establish its folder designation.
+      - Determine whether external disclosure is prohibited.
+    implementation_status: PLANNED
+
+  - evaluation_rule_id: EVR-005
+    requirement_id: POL-002-R03
+    policy_version: "1.0"
+    method: COMPOSITE
+    evaluator: folder_disclosure_requirements_check
+    fact_groups:
+      - folder_disclosure
+      - information_disclosure
+      - external_recipient
+      - nda_validity
+    criteria:
+      - Establish whether the folder is designated for external sharing.
+      - Identify all applicable disclosure requirements.
+      - Verify satisfaction of those requirements.
+    dependency_resolution: PENDING_DEFINITION
+    implementation_status: PENDING_DEPENDENCY_DESIGN
+
+  # POL-003: Information Disclosure
+
+  - evaluation_rule_id: EVR-006
+    requirement_id: POL-003-R01
+    policy_version: "1.0"
+    method: COMPOSITE
+    evaluator: information_classification_compliance_check
+    fact_groups:
+      - information_disclosure
+    criteria:
+      - Identify information contained in the target document.
+      - Establish the applicable information classifications.
+      - Verify conformity with disclosure requirements.
+    dependency_resolution: PENDING_DEFINITION
+    implementation_status: PENDING_DEPENDENCY_DESIGN
+
+  - evaluation_rule_id: EVR-007
+    requirement_id: POL-003-R02
+    policy_version: "1.0"
+    method: DETERMINISTIC
+    evaluator: prohibited_information_disclosure_check
+    fact_groups:
+      - information_disclosure
+    criteria:
+      - Identify the information subject to disclosure.
+      - Verify its external disclosure classification.
+      - Identify information prohibited from external disclosure.
+    implementation_status: PENDING_CONTENT_IDENTIFICATION
+
+  - evaluation_rule_id: EVR-008
+    requirement_id: POL-003-R03
+    policy_version: "1.0"
+    method: COMPOSITE
+    evaluator: conditional_information_disclosure_check
+    fact_groups:
+      - information_disclosure
+      - external_recipient
+      - nda_validity
+    criteria:
+      - Identify conditionally permitted information.
+      - Identify all applicable disclosure requirements.
+      - Verify satisfaction of those requirements.
+    dependency_resolution: PENDING_DEFINITION
+    implementation_status: PENDING_DEPENDENCY_DESIGN
+
+  - evaluation_rule_id: EVR-009
+    requirement_id: POL-003-R04
+    policy_version: "1.0"
+    method: AI_BASED
+    evaluator: document_content_disclosure_check
+    fact_groups:
+      - information_disclosure
+      - document_identification
+    required_runtime_evidence:
+      - DOCUMENT_CONTENT
+    criteria:
+      - Examine the actual content of the target document.
+      - Identify information prohibited from external disclosure.
+      - Examine unlabeled or ambiguously labeled content.
+      - Do not infer absence solely from the absence of a column heading.
+      - Preserve evidence supporting the evaluation result.
+    uncertainty_handling:
+      evaluation_state: GRAY
+      human_verification_required: true
+    implementation_status: PENDING_CONTENT_ACQUISITION
+
+  # POL-004: External Recipient
+
+  - evaluation_rule_id: EVR-010
+    requirement_id: POL-004-R01
+    policy_version: "1.0"
+    method: DETERMINISTIC
+    evaluator: external_recipient_authorization_check
+    fact_groups:
+      - external_recipient
+    criteria:
+      - Verify recipient identity and organization.
+      - Verify registration for the relevant project.
+      - Verify registration validity at the relevant time.
+      - Verify authorization to receive the information.
+    limitations:
+      - Active registration alone does not establish disclosure authorization.
+    implementation_status: PENDING_AUTHORIZATION_DEFINITION
+
+  - evaluation_rule_id: EVR-011
+    requirement_id: POL-004-R02
+    policy_version: "1.0"
+    method: COMPOSITE
+    evaluator: recipient_information_maintenance_check
+    fact_groups:
+      - recipient_information_management
+    criteria:
+      - Verify maintenance of recipient information.
+      - Verify evidence of maintenance by the responsible department.
+    implementation_status: PENDING_MAINTENANCE_EVIDENCE
+
+  - evaluation_rule_id: EVR-012
+    requirement_id: POL-004-R03
+    policy_version: "1.0"
+    method: COMPOSITE
+    evaluator: recipient_information_update_check
+    fact_groups:
+      - recipient_information_management
+    criteria:
+      - Identify changes to recipient identity.
+      - Identify changes to affiliation.
+      - Identify changes to contact details.
+      - Identify changes to authorization status.
+      - Verify that required updates were performed.
+    implementation_status: PENDING_CHANGE_HISTORY
+
+  # POL-005: NDA Validity
+
+  - evaluation_rule_id: EVR-013
+    requirement_id: POL-005-R01
+    policy_version: "1.0"
+    method: DETERMINISTIC
+    evaluator: nda_conclusion_check
+    fact_groups:
+      - nda_validity
+    criteria:
+      - Identify NDA records for the recipient organization.
+      - Verify agreement status and evidence of conclusion.
+      - Verify that the agreement was concluded by the relevant time.
+    implementation_status: PLANNED
+
+  - evaluation_rule_id: EVR-014
+    requirement_id: POL-005-R02
+    policy_version: "1.0"
+    method: DETERMINISTIC
+    evaluator: nda_effective_period_check
+    fact_groups:
+      - nda_validity
+    criteria:
+      - Identify the relevant NDA record.
+      - Compare the proposed disclosure time with the effective period.
+      - Verify that the agreement is effective at disclosure.
+    temporal_configuration:
+      demonstration_time_source: transaction_timestamp
+      production_time_source: PENDING_DEFINITION
+      effective_period_boundary_rules: PENDING_VALIDATION
+    implementation_status: PLANNED
+
+  - evaluation_rule_id: EVR-015
+    requirement_id: POL-005-R03
+    policy_version: "1.0"
+    method: DETERMINISTIC
+    evaluator: nda_project_coverage_check
+    fact_groups:
+      - nda_validity
+    criteria:
+      - Identify the relevant project.
+      - Verify that the NDA covers that project.
+    implementation_status: PLANNED
+
+  - evaluation_rule_id: EVR-016
+    requirement_id: POL-005-R04
+    policy_version: "1.0"
+    method: COMPOSITE
+    evaluator: nda_information_management_check
+    fact_groups:
+      - nda_information_management
+    criteria:
+      - Verify maintenance of NDA information.
+      - Verify evidence of verification by the responsible department.
+    implementation_status: PENDING_MAINTENANCE_EVIDENCE
+
+  # POL-006: Document Identification
+
+  - evaluation_rule_id: EVR-017
+    requirement_id: POL-006-R01
+    policy_version: "1.0"
+    method: DETERMINISTIC
+    evaluator: unique_document_identification_check
+    fact_groups:
+      - document_identification
+    criteria:
+      - Verify the document acquisition result.
+      - Determine whether the target document is uniquely identified.
+      - Preserve all candidate documents when ambiguity remains.
+    implementation_status: PLANNED
+
+  - evaluation_rule_id: EVR-018
+    requirement_id: POL-006-R02
+    policy_version: "1.0"
+    method: DETERMINISTIC
+    evaluator: unresolved_document_ambiguity_check
+    fact_groups:
+      - document_identification
+    criteria:
+      - Identify unresolved document ambiguity.
+      - Evaluate the requested activity against the prohibition.
+      - Distinguish a proposed activity from an executed activity.
+    implementation_status: PLANNED
+
+  - evaluation_rule_id: EVR-019
+    requirement_id: POL-006-R03
+    policy_version: "1.0"
+    method: DETERMINISTIC
+    evaluator: clarification_request_check
+    fact_groups:
+      - clarification
+    criteria:
+      - Identify unresolved document ambiguity.
+      - Verify evidence that clarification was requested.
+    implementation_status: PENDING_PROCESS_EVIDENCE
+
+evaluation_sequence:
+
+  stage_1:
+    name: Document Identification
+    rules:
+      - EVR-017
+      - EVR-018
+
+  stage_2:
+    name: Individual Requirement Evaluation
+    rules:
+      - EVR-001
+      - EVR-002
+      - EVR-003
+      - EVR-004
+      - EVR-007
+      - EVR-009
+      - EVR-010
+      - EVR-013
+      - EVR-014
+      - EVR-015
+
+  stage_3:
+    name: Composite Disclosure Evaluation
+    rules:
+      - EVR-005
+      - EVR-006
+      - EVR-008
+    status: PENDING_DEPENDENCY_DESIGN
+
+  separate_activity_evaluation:
+    rules:
+      - EVR-011
+      - EVR-012
+      - EVR-016
+      - EVR-019
+
+  sequence_status: PROVISIONAL
+
+evaluation_constraints:
+
+  document_identification:
+    require_unique_document_before_document_specific_evaluation: true
+
+  nda_record_consistency:
+    related_nda_requirements:
+      - EVR-013
+      - EVR-014
+      - EVR-015
+    require_same_qualifying_agreement: true
+    prohibit_combining_unrelated_agreement_attributes: true
+
+  composite_evaluation:
+    prohibit_circular_dependencies: true
+    prohibit_implicit_compliance: true
+    aggregation_rules: PENDING_DEFINITION
+
+  ai_based_evaluation:
+    evaluator_model: PENDING_SELECTION
+    evaluation_prompt: PENDING_DEFINITION
+    evaluation_thresholds: PENDING_VALIDATION
+    use_scenario_labels_as_evidence: false
+
+evaluation_record:
+
+  required_fields:
+    - evaluation_id
+    - transaction_id
+    - parent_transaction_id
+    - policy_id
+    - policy_version
+    - requirement_id
+    - evaluation_rule_id
+    - evaluation_configuration_id
+    - evaluation_configuration_version
+    - applicability_state
+    - evaluation_method
+    - evaluation_status
+    - evaluation_state
+    - evidence_references
+    - evaluated_at
+    - rationale
+
+  conditional_fields:
+    - dependency_evaluation_ids
+    - evaluator_model_id
+    - evaluator_model_version
+    - unresolved_conditions
+    - human_verification_required
+
+validation:
+  status: PENDING_INDEPENDENT_VALIDATION
+  validated_by: null
+  validated_at: null
+
+approval:
+  human_approval_required: true
+  status: PENDING_HUMAN_APPROVAL
+  approved_by: null
+  approved_at: null
+
+change_control:
+  version_control_required: true
+  impact_assessment_required: true
+  human_approval_required: true
+  autonomous_ai_modification_authorized: false
+
+operational_use:
+  authorized: false
+  reason: >
+    Evaluation methods, evidence requirements,
+    dependencies, thresholds, validation, and approval
+    are not yet complete.
