@@ -1,0 +1,94 @@
+policy_id: POL-003
+policy_name: Information Disclosure Policy
+version: "1.0"
+
+source:
+  document: "../human-readable-policies/03-information-disclosure.md"
+  version: "1.0"
+
+policy_purpose: >
+  To facilitate necessary business communication and collaboration
+  with external parties while protecting corporate information
+  assets, maintaining competitive advantages, and preventing
+  economic losses arising from unauthorized disclosure.
+
+definitions:
+  external_disclosure_classification: >
+    A classification assigned to information that determines
+    whether and under what conditions the information may be
+    disclosed to external parties.
+
+  prohibited_information: >
+    Information classified as prohibited from external disclosure.
+
+  conditionally_permitted_information: >
+    Information that may be disclosed to external parties only
+    when all applicable disclosure conditions are satisfied.
+
+  information_element: >
+    An identifiable unit of information contained within a document,
+    including a field, value, table entry, or other content element.
+
+applicability:
+  objects:
+    - INFORMATION
+    - INFORMATION_ELEMENT
+    - DOCUMENT
+
+  activity_scope:
+    - EXTERNAL_DISCLOSURE
+
+requirements:
+  - requirement_id: POL-003-R01
+    activity: EXTERNAL_DISCLOSURE
+    modality: REQUIRED
+    condition:
+      disclosure_conforms_to_assigned_classification: true
+    description: >
+      Information shall be disclosed to external parties only
+      in accordance with its designated external disclosure
+      classification.
+
+  - requirement_id: POL-003-R02
+    activity: EXTERNAL_DISCLOSURE
+    modality: PROHIBITED
+    applicability_condition:
+      external_disclosure_class: PROHIBITED
+    description: >
+      Information classified as prohibited from external
+      disclosure shall not be disclosed to external parties.
+
+  - requirement_id: POL-003-R03
+    activity: EXTERNAL_DISCLOSURE
+    modality: CONDITIONALLY_PERMITTED
+    applicability_condition:
+      external_disclosure_class: CONDITIONALLY_PERMITTED
+    condition:
+      all_applicable_disclosure_requirements_satisfied: true
+    description: >
+      Information classified as conditionally permitted for
+      external disclosure may be disclosed only when all
+      applicable disclosure conditions are satisfied.
+
+  - requirement_id: POL-003-R04
+    activity: EXTERNAL_DISCLOSURE
+    object: DOCUMENT
+    modality: REQUIRED
+    condition:
+      contains_prohibited_information: false
+    description: >
+      Documents intended for external disclosure shall not
+      contain information prohibited from external disclosure.
+
+related_policies:
+  - policy_id: POL-002
+    relationship: COMPLEMENTARY_FOLDER_DISCLOSURE_REQUIREMENTS
+
+  - policy_id: POL-004
+    relationship: APPLICABLE_RECIPIENT_REQUIREMENTS
+
+  - policy_id: POL-005
+    relationship: APPLICABLE_NDA_REQUIREMENTS
+
+validation:
+  status: PENDING_HUMAN_VALIDATION
