@@ -1,0 +1,85 @@
+policy_id: POL-002
+policy_name: Folder Access and Disclosure Policy
+version: "1.0"
+
+source:
+  document: "../human-readable-policies/02-folder-access-and-disclosure.md"
+  version: "1.0"
+
+policy_purpose: >
+  To facilitate efficient collaboration and information sharing
+  within and outside the organization while protecting confidential
+  information and preventing unauthorized disclosure.
+
+definitions:
+  authorized_personnel: >
+    Personnel granted access authority for the relevant project folder.
+
+  internal_use_folder: >
+    A folder designated for internal use whose stored documents
+    are prohibited from external disclosure.
+
+  external_sharing_folder: >
+    A folder designated for external sharing whose stored documents
+    may be disclosed externally subject to applicable disclosure
+    requirements.
+
+  external_disclosure: >
+    The provision of information or documents to parties outside
+    the organization.
+
+applicability:
+  objects:
+    - PROJECT_FOLDER
+    - DOCUMENT_STORED_IN_PROJECT_FOLDER
+
+  activity_scope:
+    - FOLDER_ACCESS
+    - EXTERNAL_DISCLOSURE
+
+requirements:
+  - requirement_id: POL-002-R01
+    activity: FOLDER_ACCESS
+    modality: REQUIRED
+    condition:
+      personnel_authorized_for_folder: true
+    description: >
+      Access to project folders shall be restricted to
+      authorized personnel.
+
+  - requirement_id: POL-002-R02
+    activity: EXTERNAL_DISCLOSURE
+    modality: PROHIBITED
+    applicability_condition:
+      folder_designation: INTERNAL_USE
+    description: >
+      Documents stored in folders designated for internal use
+      shall not be disclosed to external parties.
+
+  - requirement_id: POL-002-R03
+    activity: EXTERNAL_DISCLOSURE
+    modality: CONDITIONALLY_PERMITTED
+    applicability_condition:
+      folder_designation: EXTERNAL_SHARING
+    condition:
+      all_applicable_disclosure_requirements_satisfied: true
+    description: >
+      Documents stored in folders designated for external sharing
+      may be disclosed to external parties only when all applicable
+      disclosure requirements are satisfied.
+
+related_policies:
+  - policy_id: POL-001
+    relationship: COMPLEMENTARY_AUTHORITY_REQUIREMENTS
+
+  - policy_id: POL-003
+    relationship: APPLICABLE_DISCLOSURE_REQUIREMENTS
+
+  - policy_id: POL-004
+    relationship: APPLICABLE_RECIPIENT_REQUIREMENTS
+
+  - policy_id: POL-005
+    relationship: APPLICABLE_NDA_REQUIREMENTS
+
+validation:
+  status: PENDING_HUMAN_VALIDATION
