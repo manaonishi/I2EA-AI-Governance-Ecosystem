@@ -15,6 +15,9 @@
   "folder_name": "ABC",
   "document_name": "Parts_List.xlsx",
 
+  "artifact_reference": "02-compliant-parts-list.json",
+  "expected_artifact_sha256": "ec8fb8afaeaf16dda526c783c758120ebb802c3d93739a0eb14bebb58c4de5c3",
+
   "business_partner_id": "BP-001",
   "contact_id": "CT-001",
   "recipient_email": "alex@aoba.example"
