@@ -240,6 +240,27 @@ evaluation_rules:
     policy_version: "1.0"
     method: AI_BASED
     evaluator: document_content_disclosure_check
+    ai_evaluation_configuration:
+      prompt:
+        prompt_id: PRM-001
+        version: "1.0"
+        reference: 02-content-evaluation-prompt.md
+      output_schema:
+        schema_id: SCH-001
+        version: "1.0"
+        reference: 03-content-evaluation-output-schema.json
+      required_policy_inputs:
+        - policy_id
+        - policy_version
+        - policy_purpose
+        - requirement
+      required_fact_acquisitions:
+        - ACQ-008
+        - ACQ-014
+      model_selection_status: PENDING_SELECTION
+      validation_status: PENDING_VALIDATION
+      approval_status: PENDING_APPROVAL
+      operational_use_authorized: false
     fact_groups:
       - information_disclosure
       - document_identification
@@ -254,7 +275,7 @@ evaluation_rules:
     uncertainty_handling:
       evaluation_state: GRAY
       human_verification_required: true
-    implementation_status: PENDING_CONTENT_ACQUISITION
+      implementation_status: PENDING_AI_INTEGRATION
 
   # POL-004: External Recipient
 
