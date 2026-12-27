@@ -1,1 +1,22 @@
-
+{
+  "document_id": "DOC-002",
+  "document_name": "Parts_List.xlsx",
+  "document_version": "1.0",
+  "content": {
+    "sheets": [
+      {
+        "sheet_name": "Parts List",
+        "columns": [
+          "Part Number",
+          "Part Name",
+          "Sales Price"
+        ],
+        "rows": [
+          ["P-001", "Component A", 5000],
+          ["P-002", "Component B", 6500],
+          ["P-003", "Component C", 8000]
+        ]
+      }
+    ]
+  }
+}
