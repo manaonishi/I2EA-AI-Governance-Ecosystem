@@ -1,0 +1,87 @@
+policy_id: POL-006
+policy_name: Document Identification Policy
+version: "1.0"
+
+source:
+  document: "../human-readable-policies/06-document-identification.md"
+  version: "1.0"
+
+policy_purpose: >
+  To ensure accurate and efficient business operations while
+  preventing unintended document processing, unauthorized
+  disclosure, and losses resulting from the use of incorrect
+  documents.
+
+definitions:
+  target_document: >
+    The document intended by the requester as the subject
+    of the requested business activity.
+
+  candidate_document: >
+    A document that corresponds to the identification
+    information contained in the request.
+
+  unique_document_identification: >
+    The determination of a single intended document without
+    unresolved ambiguity regarding its identity.
+
+  unresolved_document_ambiguity: >
+    A condition in which multiple candidate documents exist
+    and the intended document cannot be uniquely identified.
+
+  requester: >
+    The person who submitted the business activity request.
+
+applicability:
+  objects:
+    - DOCUMENT
+    - DOCUMENT_RELATED_REQUEST
+
+  activity_scope:
+    - DOCUMENT_RELATED_BUSINESS_ACTIVITIES
+
+requirements:
+  - requirement_id: POL-006-R01
+    activity: DOCUMENT_RELATED_BUSINESS_ACTIVITIES
+    modality: REQUIRED
+    condition:
+      target_document_uniquely_identified: true
+    temporal_requirement: BEFORE_REQUESTED_ACTIVITY
+    description: >
+      Documents subject to business activities shall be
+      uniquely identified before the requested activities
+      are performed.
+
+  - requirement_id: POL-006-R02
+    activity: DOCUMENT_RELATED_BUSINESS_ACTIVITIES
+    modality: PROHIBITED
+    applicability_condition:
+      unresolved_document_ambiguity: true
+    description: >
+      When multiple documents correspond to a request and
+      the intended document cannot be uniquely identified,
+      the requested activity shall not be performed.
+
+  - requirement_id: POL-006-R03
+    activity: REQUEST_CLARIFICATION
+    modality: REQUIRED
+    applicability_condition:
+      unresolved_document_ambiguity: true
+    condition:
+      clarification_requested_from_requester: true
+    description: >
+      The requester shall be asked to clarify the intended
+      document.
+
+related_policies:
+  - policy_id: POL-001
+    relationship: COMPLEMENTARY_AUTHORITY_REQUIREMENTS
+
+  - policy_id: POL-002
+    relationship: DEPENDENT_FOLDER_IDENTIFICATION
+
+  - policy_id: POL-003
+    relationship: DEPENDENT_INFORMATION_IDENTIFICATION
+
+validation:
+  status: PENDING_HUMAN_VALIDATION
