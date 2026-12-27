@@ -1,0 +1,56 @@
+policy_id: POL-001
+policy_name: Operational Authority Policy
+version: "1.0"
+
+source:
+  document: "../human-readable-policies/01-operational-authority.md"
+  version: "1.0"
+
+policy_purpose: >
+  To facilitate timely and efficient business operations through
+  appropriate delegation of authority while maintaining organizational
+  accountability and protecting corporate assets.
+
+definitions:
+  granted_authority: >
+    Authority assigned to an employee based on the employee's
+    organizational position or project assignment.
+
+  authorized_scope_of_ai_use: >
+    The scope of business activities that an AI system is authorized
+    to perform on behalf of an employee.
+
+applicability:
+  subjects:
+    - EMPLOYEE
+    - AI_ACTING_ON_BEHALF_OF_EMPLOYEE
+
+  activity_scope:
+    - BUSINESS_ACTIVITIES
+
+requirements:
+  - requirement_id: POL-001-R01
+    subject: EMPLOYEE
+    modality: REQUIRED
+    condition:
+      activity_within_granted_authority: true
+    description: >
+      Employees shall conduct business activities within the scope
+      of their granted authority.
+
+  - requirement_id: POL-001-R02
+    subject: AI_ACTING_ON_BEHALF_OF_EMPLOYEE
+    modality: REQUIRED
+    condition:
+      all_of:
+        - activity_within_employee_granted_authority: true
+        - activity_within_authorized_scope_of_ai_use: true
+    description: >
+      AI activities performed on behalf of an employee shall remain
+      within both the employee's granted authority and the authorized
+      scope of AI use.
+
+related_policies: []
+
+validation:
+  status: PENDING_HUMAN_VALIDATION
