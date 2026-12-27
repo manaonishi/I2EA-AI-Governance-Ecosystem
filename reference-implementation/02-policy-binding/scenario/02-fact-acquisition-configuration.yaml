@@ -153,6 +153,7 @@ acquisition_rules:
       - valid_from
       - valid_until
       - contact_status
+      - disclosure_authorization
 
   - acquisition_id: ACQ-007
     subject: NDA_AGREEMENT
