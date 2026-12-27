@@ -321,7 +321,7 @@ def bind_policies(
     ]
 
     supported_runtime_sources = {
-        "DOCUMENT_CONTENT": "ACQ-014"
+        "document_content": "ACQ-014"
     }
 
     runtime_rules = {
@@ -348,7 +348,7 @@ def bind_policies(
 
         if (
             rule is None
-            or rule["source_type"] != runtime_fact
+            or rule["source_type"] != runtime_fact.upper()
         ):
             raise ValueError(
                 f"Runtime acquisition configuration mismatch: "
