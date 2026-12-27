@@ -261,18 +261,31 @@ evaluation_rules:
   - evaluation_rule_id: EVR-010
     requirement_id: POL-004-R01
     policy_version: "1.0"
-    method: DETERMINISTIC
+    method: COMPOSITE
     evaluator: external_recipient_authorization_check
     fact_groups:
       - external_recipient
+      - information_disclosure
+      - document_identification
+    dependencies:
+      - EVR-017
+    required_runtime_evidence:
+      - DOCUMENT_CONTENT
     criteria:
       - Verify recipient identity and organization.
       - Verify registration for the relevant project.
       - Verify registration validity at the relevant time.
-      - Verify authorization to receive the information.
+      - Verify disclosure authorization status.
+      - Verify disclosure authorization validity at the relevant time.
+      - Identify information types from actual document content.
+      - Verify that all applicable confidential information types are covered by the recipient authorization.
+      - Preserve evidence references for each evaluated condition.
     limitations:
       - Active registration alone does not establish disclosure authorization.
-    implementation_status: PENDING_AUTHORIZATION_DEFINITION
+      - Recipient authorization does not override other applicable disclosure restrictions.
+      - Document names and scenario labels alone do not establish actual information types.
+      - Missing or inconclusive information must not be treated as established compliance.
+    implementation_status: PENDING_CONTENT_IDENTIFICATION
 
   - evaluation_rule_id: EVR-011
     requirement_id: POL-004-R02
