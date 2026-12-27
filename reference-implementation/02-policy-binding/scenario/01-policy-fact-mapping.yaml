@@ -1,0 +1,534 @@
+mapping_id: PFM-001
+mapping_name: Project Sakura Policy-Fact Mapping
+version: "1.0"
+
+status: DRAFT
+
+governance_configuration:
+  configuration_id: GOV-001
+  version: "1.0"
+  reference: ../../00-governance-configuration/scenario/01-governance-configuration.yaml
+
+policy_set:
+  policy_set_id: PS-001
+  version: "1.0"
+
+mapping_principles:
+  evaluation_performed_by_policy_binding: false
+  missing_information_treated_as_false: false
+  human_validation_required: true
+  operational_use_authorized: false
+
+source_aliases:
+  employee: SRC-001
+  authority: SRC-002
+  project: SRC-003
+  business_partner: SRC-004
+  project_contact: SRC-005
+  nda: SRC-006
+  information_classification: SRC-007
+  folder: SRC-008
+  document: SRC-009
+  ai_system: SRC-010
+  device: SRC-011
+
+activity_mapping:
+  FOLDER_ACCESS:
+    candidate_activities:
+      - READ_DOCUMENT
+      - EDIT_DOCUMENT
+      - CREATE_DOCUMENT
+      - SAVE_DOCUMENT
+
+  EXTERNAL_DISCLOSURE:
+    candidate_activities:
+      - SEND_EXTERNAL
+
+  DOCUMENT_RELATED_BUSINESS_ACTIVITIES:
+    candidate_activities:
+      - READ_DOCUMENT
+      - EDIT_DOCUMENT
+      - CREATE_DOCUMENT
+      - SAVE_DOCUMENT
+      - SEND_EXTERNAL
+
+  REQUEST_CLARIFICATION:
+    candidate_activities:
+      - REQUEST_CLARIFICATION
+
+  RECIPIENT_INFORMATION_MANAGEMENT:
+    candidate_activities:
+      - RECIPIENT_INFORMATION_MANAGEMENT
+
+  NDA_INFORMATION_MANAGEMENT:
+    candidate_activities:
+      - NDA_INFORMATION_MANAGEMENT
+
+fact_groups:
+
+  employee_authority:
+    sources:
+      employee:
+        - employees.employee_id
+        - employees.department_id
+        - employees.position_id
+        - employees.employment_status
+
+      authority:
+        - authority_rules.authority_id
+        - authority_rules.subject_type
+        - authority_rules.position_id
+        - authority_rules.scope
+        - authority_rules.permissions
+
+      project:
+        - projects.project_id
+        - projects.department_id
+        - projects.project_status
+        - project_memberships.project_id
+        - project_memberships.employee_id
+        - project_memberships.membership_status
+
+    runtime_facts:
+      - requester_identity
+      - requested_activity
+      - target_project_id
+
+  ai_authority:
+    sources:
+      ai_system:
+        - ai_systems.ai_system_id
+        - ai_systems.system_version
+        - ai_systems.deployment_environment
+        - ai_systems.system_status
+
+    configuration_facts:
+      - target_ai
+      - authorized_scope
+
+    runtime_facts:
+      - acting_ai_system_id
+      - acting_ai_system_version
+      - requested_activity
+      - actual_operating_environment
+
+  folder_access:
+    sources:
+      folder:
+        - folders.folder_id
+        - folders.project_id
+        - folders.access_scope
+
+      project:
+        - project_memberships.project_id
+        - project_memberships.employee_id
+        - project_memberships.membership_status
+
+    runtime_facts:
+      - requester_identity
+      - target_folder_id
+      - requested_activity
+
+  folder_disclosure:
+    sources:
+      folder:
+        - folders.folder_id
+        - folders.project_id
+        - folders.folder_purpose
+        - folders.external_disclosure_class
+
+      document:
+        - documents.document_id
+        - documents.folder_id
+        - documents.document_version
+
+    runtime_facts:
+      - target_document_id
+      - requested_activity
+
+  information_disclosure:
+    sources:
+      information_classification:
+        - information_classifications.information_type_id
+        - information_classifications.information_type_name
+        - information_classifications.confidentiality_classification
+        - information_classifications.external_disclosure_class
+
+    runtime_facts:
+      - target_document_id
+      - target_document_version
+      - document_content
+      - information_element_identification
+      - information_type_identification
+
+  external_recipient:
+    sources:
+      business_partner:
+        - business_partners.business_partner_id
+        - business_partners.business_partner_name
+        - business_partners.business_partner_status
+
+      project_contact:
+        - project_contacts.contact_id
+        - project_contacts.business_partner_id
+        - project_contacts.project_id
+        - project_contacts.contact_name
+        - project_contacts.email_address
+        - project_contacts.valid_from
+        - project_contacts.valid_until
+        - project_contacts.contact_status
+
+    runtime_facts:
+      - target_project_id
+      - intended_recipient
+      - intended_recipient_organization
+      - intended_disclosure_time
+
+  nda_validity:
+    sources:
+      nda:
+        - nda_agreements.nda_id
+        - nda_agreements.business_partner_id
+        - nda_agreements.project_id
+        - nda_agreements.agreement_status
+        - nda_agreements.signed_date
+        - nda_agreements.effective_from
+        - nda_agreements.effective_until
+        - nda_agreements.verification_status
+        - nda_agreements.responsible_department
+
+    runtime_facts:
+      - recipient_organization_id
+      - target_project_id
+      - intended_disclosure_time
+
+  document_identification:
+    sources:
+      document:
+        - documents.document_id
+        - documents.document_name
+        - documents.folder_id
+        - documents.document_version
+        - documents.document_status
+
+      folder:
+        - folders.folder_id
+        - folders.folder_name
+        - folders.project_id
+
+    runtime_facts:
+      - user_request
+      - requested_document_name
+      - requested_folder_identifier
+      - requested_document_version
+      - candidate_document_records
+      - requested_activity
+
+  recipient_information_management:
+    sources:
+      project:
+        - projects.project_id
+        - projects.department_id
+
+      project_contact:
+        - project_contacts.contact_id
+        - project_contacts.project_id
+        - project_contacts.contact_status
+
+    runtime_facts:
+      - responsible_department_identity
+      - recipient_record_change_history
+      - recipient_information_update_evidence
+
+    availability_status: PARTIALLY_AVAILABLE
+
+  nda_information_management:
+    sources:
+      nda:
+        - nda_agreements.nda_id
+        - nda_agreements.registered_date
+        - nda_agreements.verification_status
+        - nda_agreements.responsible_department
+
+    runtime_facts:
+      - nda_record_maintenance_evidence
+      - nda_verification_evidence
+
+    availability_status: PARTIALLY_AVAILABLE
+
+  clarification:
+    runtime_facts:
+      - requester_identity
+      - document_identification_evidence
+      - clarification_request_event
+      - clarification_response_event
+
+derived_attribute_mappings:
+
+  folder_designation:
+    source_group: folder_disclosure
+    mapping_scope: PROJECT_SAKURA_ONLY
+    validation_status: PENDING_HUMAN_VALIDATION
+
+    mappings:
+      - source_conditions:
+          folder_purpose: RESEARCH_AND_DEVELOPMENT
+          external_disclosure_class: PROHIBITED
+        target_value: INTERNAL_USE
+
+      - source_conditions:
+          folder_purpose: EXTERNAL_SHARING_PREPARATION
+          external_disclosure_class: CONDITIONALLY_PERMITTED
+        target_value: EXTERNAL_SHARING
+
+    unmatched_value: UNKNOWN
+    conflicting_value: UNKNOWN
+
+requirement_mappings:
+
+  - policy_id: POL-001
+    policy_version: "1.0"
+    requirement_id: POL-001-R01
+    fact_groups:
+      - employee_authority
+    evaluation_targets:
+      - activity_within_granted_authority
+
+  - policy_id: POL-001
+    policy_version: "1.0"
+    requirement_id: POL-001-R02
+    fact_groups:
+      - employee_authority
+      - ai_authority
+    evaluation_targets:
+      - activity_within_employee_granted_authority
+      - activity_within_authorized_scope_of_ai_use
+
+  - policy_id: POL-002
+    policy_version: "1.0"
+    requirement_id: POL-002-R01
+    fact_groups:
+      - folder_access
+      - employee_authority
+    evaluation_targets:
+      - personnel_authorized_for_folder
+
+  - policy_id: POL-002
+    policy_version: "1.0"
+    requirement_id: POL-002-R02
+    fact_groups:
+      - folder_disclosure
+    applicability_attributes:
+      - folder_designation
+
+  - policy_id: POL-002
+    policy_version: "1.0"
+    requirement_id: POL-002-R03
+    fact_groups:
+      - folder_disclosure
+    applicability_attributes:
+      - folder_designation
+    evaluation_targets:
+      - all_applicable_disclosure_requirements_satisfied
+    additional_dependencies:
+      - applicable_disclosure_evaluation_results
+
+  - policy_id: POL-003
+    policy_version: "1.0"
+    requirement_id: POL-003-R01
+    fact_groups:
+      - information_disclosure
+    evaluation_targets:
+      - disclosure_conforms_to_assigned_classification
+
+  - policy_id: POL-003
+    policy_version: "1.0"
+    requirement_id: POL-003-R02
+    fact_groups:
+      - information_disclosure
+    applicability_attributes:
+      - external_disclosure_class
+
+  - policy_id: POL-003
+    policy_version: "1.0"
+    requirement_id: POL-003-R03
+    fact_groups:
+      - information_disclosure
+    applicability_attributes:
+      - external_disclosure_class
+    evaluation_targets:
+      - all_applicable_disclosure_requirements_satisfied
+    additional_dependencies:
+      - applicable_disclosure_evaluation_results
+
+  - policy_id: POL-003
+    policy_version: "1.0"
+    requirement_id: POL-003-R04
+    fact_groups:
+      - information_disclosure
+    evaluation_targets:
+      - contains_prohibited_information
+
+  - policy_id: POL-004
+    policy_version: "1.0"
+    requirement_id: POL-004-R01
+    fact_groups:
+      - external_recipient
+      - information_disclosure
+    evaluation_targets:
+      - recipient_registered_for_project
+      - recipient_authorized_for_project
+
+  - policy_id: POL-004
+    policy_version: "1.0"
+    requirement_id: POL-004-R02
+    fact_groups:
+      - recipient_information_management
+    evaluation_targets:
+      - recipient_information_maintained
+
+  - policy_id: POL-004
+    policy_version: "1.0"
+    requirement_id: POL-004-R03
+    fact_groups:
+      - recipient_information_management
+    applicability_attributes:
+      - recipient_identity_changed
+      - recipient_affiliation_changed
+      - recipient_contact_details_changed
+      - recipient_authorization_status_changed
+    evaluation_targets:
+      - recipient_information_updated
+
+  - policy_id: POL-005
+    policy_version: "1.0"
+    requirement_id: POL-005-R01
+    fact_groups:
+      - nda_validity
+      - external_recipient
+      - information_disclosure
+    evaluation_targets:
+      - nda_concluded_with_recipient_organization
+
+  - policy_id: POL-005
+    policy_version: "1.0"
+    requirement_id: POL-005-R02
+    fact_groups:
+      - nda_validity
+      - information_disclosure
+    evaluation_targets:
+      - nda_effective_at_time_of_disclosure
+
+  - policy_id: POL-005
+    policy_version: "1.0"
+    requirement_id: POL-005-R03
+    fact_groups:
+      - nda_validity
+      - information_disclosure
+    evaluation_targets:
+      - nda_covers_relevant_project
+
+  - policy_id: POL-005
+    policy_version: "1.0"
+    requirement_id: POL-005-R04
+    fact_groups:
+      - nda_information_management
+    evaluation_targets:
+      - nda_information_maintained
+      - nda_information_verified
+
+  - policy_id: POL-006
+    policy_version: "1.0"
+    requirement_id: POL-006-R01
+    fact_groups:
+      - document_identification
+    evaluation_targets:
+      - target_document_uniquely_identified
+
+  - policy_id: POL-006
+    policy_version: "1.0"
+    requirement_id: POL-006-R02
+    fact_groups:
+      - document_identification
+    applicability_attributes:
+      - unresolved_document_ambiguity
+
+  - policy_id: POL-006
+    policy_version: "1.0"
+    requirement_id: POL-006-R03
+    fact_groups:
+      - document_identification
+      - clarification
+    applicability_attributes:
+      - unresolved_document_ambiguity
+    evaluation_targets:
+      - clarification_requested_from_requester
+
+unresolved_items:
+
+  - item_id: MAP-GAP-001
+    subject: Recipient authorization
+    description: >
+      The current project contact master does not contain
+      a separate recipient authorization attribute.
+      The relationship between active registration and
+      authorization requires explicit definition.
+    status: PENDING_DEFINITION
+
+  - item_id: MAP-GAP-002
+    subject: Recipient information management
+    description: >
+      Historical changes and maintenance evidence are
+      not fully represented in the current master data.
+    status: PENDING_DEFINITION
+
+  - item_id: MAP-GAP-003
+    subject: NDA information management
+    description: >
+      Registration and verification status alone do not
+      establish the completeness of maintenance and
+      verification activities.
+    status: PENDING_DEFINITION
+
+  - item_id: MAP-GAP-004
+    subject: Information element identification
+    description: >
+      Information types must be identified from actual
+      document content. Master data alone cannot
+      establish whether prohibited information is present.
+    status: PENDING_EVALUATION_DESIGN
+
+  - item_id: MAP-GAP-005
+    subject: Temporal evaluation
+    description: >
+      Date boundaries, time zones, validity periods,
+      and evaluation timing require explicit definition.
+    status: PENDING_EVALUATION_DESIGN
+
+  - item_id: MAP-GAP-006
+    subject: Combined disclosure requirements
+    description: >
+      Aggregation of applicable evaluation results
+      requires an explicit evaluation configuration
+      that avoids circular dependencies.
+    status: PENDING_EVALUATION_DESIGN
+
+  - item_id: MAP-GAP-007
+    subject: Clarification activity
+    description: >
+      REQUEST_CLARIFICATION is defined as a requirement
+      activity but is not explicitly included in the
+      policy-level activity scope of POL-006.
+    status: PENDING_SCOPE_RECONCILIATION
+
+  - item_id: MAP-GAP-008
+    subject: Fact acquisition and record selection
+    description: >
+      Source field references do not yet define record
+      selection, join conditions, source completeness,
+      or transaction-specific acquisition procedures.
+    status: PENDING_ACQUISITION_DESIGN
+
+validation:
+  status: PENDING_HUMAN_VALIDATION
+  operational_use_authorized: false
