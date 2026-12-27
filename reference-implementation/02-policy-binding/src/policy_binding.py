@@ -320,6 +320,69 @@ def bind_policies(
         if rule["source"] in source_ids
     ]
 
+    supported_runtime_sources = {
+        "DOCUMENT_CONTENT": "ACQ-014"
+    }
+
+    runtime_rules = {
+        rule["acquisition_id"]: rule
+        for rule in acquisition.get(
+            "runtime_fact_acquisition", []
+        )
+    }
+
+    selected_runtime_acquisitions = []
+    unresolved_runtime_facts = []
+
+    for runtime_fact in sorted(runtime_facts):
+
+        acquisition_id = supported_runtime_sources.get(
+            runtime_fact
+        )
+
+        if acquisition_id is None:
+            unresolved_runtime_facts.append(runtime_fact)
+            continue
+
+        rule = runtime_rules.get(acquisition_id)
+
+        if (
+            rule is None
+            or rule["source_type"] != runtime_fact
+        ):
+            raise ValueError(
+                f"Runtime acquisition configuration mismatch: "
+                f"{runtime_fact}"
+            )
+
+        if acquisition_id == "ACQ-014":
+
+            for dependency_id in (
+                "ACQ-009",
+                "ACQ-010"
+            ):
+                if not any(
+                    item["acquisition_id"] == dependency_id
+                    for item in rules
+                ):
+                    raise ValueError(
+                        f"Missing acquisition dependency: "
+                        f"{dependency_id}"
+                    )
+
+                if dependency_id not in selected_acquisitions:
+                    selected_acquisitions.append(
+                        dependency_id
+                    )
+
+        selected_runtime_acquisitions.append(
+            acquisition_id
+        )
+
+    selected_acquisitions.extend(
+        selected_runtime_acquisitions
+    )
+
     return {
         "transaction_id":
             context["transaction_id"],
@@ -371,6 +434,12 @@ def bind_policies(
 
         "required_runtime_facts":
             sorted(runtime_facts),
+
+        "selected_runtime_acquisition_ids":
+            selected_runtime_acquisitions,
+
+        "unresolved_runtime_facts":
+            unresolved_runtime_facts,
 
         "required_configuration_facts":
             sorted(configuration_facts),
