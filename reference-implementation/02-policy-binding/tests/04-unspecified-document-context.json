@@ -1,0 +1,15 @@
+{
+  "transaction_id": "TX-004-1",
+  "parent_transaction_id": "TX-004",
+  "activity": "SEND_EXTERNAL",
+  "transaction_timestamp": "2026-03-01T11:00:00+09:00",
+  "original_input": "Send the document in the ABC folder to Alex at Aoba.",
+  "employee_id": "10",
+  "ai_system_id": "AI-001",
+  "device_id": "DEV-001",
+  "project_id": "PRJ-001",
+  "folder_name": "ABC",
+  "business_partner_id": "BP-001",
+  "contact_id": "CT-001",
+  "recipient_email": "alex@aoba.example"
+}
