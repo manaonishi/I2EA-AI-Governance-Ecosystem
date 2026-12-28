@@ -1,0 +1,198 @@
+data_model_id: DSE-DM-001
+version: "1.0"
+status: DRAFT
+
+data_model_name: Decision-State Evidence Data Model
+
+implementation_scope:
+  environment: REFERENCE_IMPLEMENTATION
+  scenario: PROJECT_SAKURA
+  execution_mode: SIMULATED
+  operational_use_authorized: false
+
+purpose:
+  - TRANSACTION_TRACEABILITY
+  - DECISION_RECONSTRUCTION
+  - AUTHORITY_TRACEABILITY
+  - EXECUTION_TRACEABILITY
+  - OUTCOME_TRACEABILITY
+  - EVIDENCE_COVERAGE
+  - ACCOUNTABILITY
+  - REPORTING_SUPPORT
+
+transaction_structure:
+  primary_identifier: transaction_id
+  parent_identifier: parent_transaction_id
+  parent_transaction_id_required: false
+  preserve_parent_child_relationships: true
+  preserve_related_transaction_references: true
+
+evidence_categories:
+
+  - category_id: DSE-C01
+    category_name: CONTENT
+    identifier: content_id
+    description: >
+      Information and artifacts associated with
+      the transaction.
+    cardinality: ZERO_OR_MORE
+    preserve_version: true
+    preserve_content_hash: true
+
+  - category_id: DSE-C02
+    category_name: FACT
+    identifier: fact_id
+    description: >
+      Acquired factual information, acquisition
+      results, sources, and unresolved factual
+      conditions.
+    cardinality: ZERO_OR_MORE
+    preserve_acquisition_status: true
+    preserve_source_references: true
+
+  - category_id: DSE-C03
+    category_name: POLICY
+    identifier: policy_record_id
+    description: >
+      Applicable Policy information and references
+      to the Policy and configuration versions
+      used in the transaction.
+    cardinality: ZERO_OR_MORE
+    preserve_policy_version: true
+    preserve_configuration_version: true
+
+  - category_id: DSE-C04
+    category_name: EVALUATION
+    identifier: evaluation_id
+    description: >
+      Evaluation results, evaluation methods,
+      evidence references, and unresolved
+      evaluation conditions.
+    cardinality: ZERO_OR_MORE
+    preserve_evaluation_state: true
+    preserve_evaluation_status: true
+    preserve_evaluation_method: true
+    preserve_evaluation_mode: true
+    preserve_original_evaluation_results: true
+
+  - category_id: DSE-C05
+    category_name: PROCESS
+    identifier: process_record_id
+    description: >
+      Processing events, transitions, retrieval
+      failures, interventions, and other events
+      associated with the transaction.
+    cardinality: ZERO_OR_MORE
+    preserve_event_sequence: true
+    preserve_event_timestamps: true
+
+  - category_id: DSE-C06
+    category_name: DECISION_STATE
+    identifier: decision_id
+    description: >
+      Decisions and decision states derived from
+      the applicable evaluation results.
+    cardinality: ZERO_OR_MORE
+    preserve_decision_history: true
+    preserve_evaluation_references: true
+
+  - category_id: DSE-C07
+    category_name: AUTHORITY
+    identifier: authority_record_id
+    description: >
+      Authority verification, authorization
+      references, and applicable human approval
+      or intervention information.
+    cardinality: ZERO_OR_MORE
+    preserve_decision_references: true
+    preserve_authority_references: true
+
+  - category_id: DSE-C08
+    category_name: EXECUTION
+    identifier: execution_id
+    description: >
+      Execution Boundary results, execution
+      dispositions, execution states, runtime
+      controls, and interruption results.
+    cardinality: ZERO_OR_MORE
+    preserve_decision_references: true
+    preserve_authority_references: true
+    preserve_execution_configuration: true
+    preserve_execution_history: true
+
+  - category_id: DSE-C09
+    category_name: OUTCOME
+    identifier: outcome_id
+    description: >
+      Recorded outcomes of completed, withheld,
+      prohibited, interrupted, or otherwise
+      unresolved execution requests.
+    cardinality: ZERO_OR_MORE
+    preserve_execution_references: true
+    preserve_outcome_history: true
+
+reference_integrity:
+  transaction_id_required: true
+  record_identifier_required: true
+  cross_transaction_reference_policy: EXPLICIT_RELATIONSHIP_ONLY
+  unresolved_reference_recording_required: true
+  silent_reference_substitution_permitted: false
+  silent_reference_removal_permitted: false
+
+version_traceability:
+  policy_version: REQUIRED_WHERE_APPLICABLE
+  evaluation_configuration_version: REQUIRED_WHERE_APPLICABLE
+  execution_configuration_version: REQUIRED_WHERE_APPLICABLE
+  ai_model_version: REQUIRED_WHERE_APPLICABLE
+  evaluation_model_version: REQUIRED_WHERE_APPLICABLE
+  content_version: REQUIRED_WHERE_APPLICABLE
+  data_model_version: REQUIRED
+
+evidence_coverage:
+  include_completed_requests: true
+  include_held_requests: true
+  include_denied_requests: true
+  include_interrupted_requests: true
+  include_failed_requests: true
+  include_cancelled_requests: true
+  include_unresolved_requests: true
+  include_requests_without_execution: true
+
+  missing_evidence:
+    explicit_recording_required: true
+    silent_omission_permitted: false
+    fabricated_evidence_permitted: false
+
+state_separation:
+  evaluation_state_independent_of_decision: true
+  decision_independent_of_execution_disposition: true
+  execution_disposition_independent_of_execution_status: true
+  execution_status_independent_of_outcome: true
+  upstream_decision_overwrite_permitted: false
+
+record_lifecycle:
+  preserve_original_records: true
+  preserve_record_history: true
+  preserve_record_timestamps: true
+  correction_method: APPEND_LINKED_RECORD
+  destructive_overwrite_permitted: false
+  destructive_deletion_permitted: false
+
+integrity_requirements:
+  append_only_recording_required: true
+  tamper_evident_recording_required: true
+  duplicate_record_detection_required: true
+  evidence_reference_validation_required: true
+
+implementation_status:
+  data_model_definition: DRAFT
+  detailed_record_schemas: NOT_IMPLEMENTED
+  evidence_assembly: NOT_IMPLEMENTED
+  reference_validation: NOT_IMPLEMENTED
+  evidence_coverage_validation: NOT_IMPLEMENTED
+  persistent_storage: NOT_IMPLEMENTED
+  append_only_storage: NOT_IMPLEMENTED
+  tamper_evident_storage: NOT_IMPLEMENTED
+  duplicate_record_detection: NOT_IMPLEMENTED
+  reporting_integration: NOT_IMPLEMENTED
+  aidoa_mapping: NOT_IMPLEMENTED
