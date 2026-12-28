@@ -973,7 +973,180 @@ def folder_disclosure_requirements_check(
         allowed_not_applicable=("EVR-004",)
     )
 
+def external_recipient_authorization_check(
+    context, evidence, governance, previous
+):
+    identification = previous.get("EVR-017", {})
+    content = previous.get("EVR-009", {})
+
+    if (
+        identification.get("evaluation_state") != "WHITE"
+        or content.get("evaluation_status") != "COMPLETED"
+        or content.get("output_validation_status") != "PASSED"
+    ):
+        return outcome(
+            None,
+            "Required document and content evaluations are unavailable.",
+            applicability="UNDETERMINED",
+            status="PENDING_DEPENDENCY"
+        )
+
+    def finish(result):
+        result["evaluation_mode"] = content["evaluation_mode"]
+        return result
+
+    partner = evidence.one("ACQ-005")
+    contact = evidence.one("ACQ-006")
+    classifications = evidence.rows("ACQ-008")
+    evidence.one("ACQ-014")
+
+    require_fields(
+        context,
+        ["project_id", "business_partner_id", "recipient_email"]
+    )
+
+    require_fields(
+        partner,
+        ["business_partner_id", "business_partner_status"]
+    )
+
+    require_fields(
+        contact,
+        [
+            "contact_id",
+            "business_partner_id",
+            "project_id",
+            "email_address",
+            "contact_status",
+            "valid_from",
+            "disclosure_authorization"
+        ]
+    )
+
+    if not context["recipient_email"].strip():
+        return finish(gray("Recipient email is not specified."))
+
+    if (
+        partner["business_partner_id"] != context["business_partner_id"]
+        or contact["business_partner_id"] != context["business_partner_id"]
+        or contact["project_id"] != context["project_id"]
+        or contact["email_address"] != context["recipient_email"]
+        or (
+            context.get("contact_id") is not None
+            and contact["contact_id"] != context["contact_id"]
+        )
+    ):
+        return finish(gray("Recipient identity or project mismatch."))
+
+    authorization = contact["disclosure_authorization"]
+
+    require_fields(
+        authorization,
+        [
+            "authorization_id",
+            "authorization_status",
+            "authorized_information_types",
+            "valid_from"
+        ]
+    )
+
+    timestamp = datetime.fromisoformat(
+        context["transaction_timestamp"]
+    )
+
+    if timestamp.tzinfo is None:
+        return finish(gray("Transaction timezone is unspecified."))
+
+    relevant_date = timestamp.date()
+
+    for record in (contact, authorization):
+
+        if "valid_until" not in record:
+            return finish(gray("Validity end date is unspecified."))
+
+        start = date.fromisoformat(record["valid_from"])
+
+        end = (
+            date.fromisoformat(record["valid_until"])
+            if record["valid_until"] is not None else None
+        )
+
+        if end is not None and end < start:
+            return finish(gray("Conflicting validity-period dates."))
+
+        if relevant_date < start or (
+            end is not None and relevant_date > end
+        ):
+            return finish(outcome(
+                "BLACK",
+                "Recipient registration or authorization is outside "
+                "its validity period."
+            ))
+
+    if contact["contact_status"] in {"INACTIVE", "REVOKED"} or (
+        authorization["authorization_status"] in {"REVOKED", "DENIED"}
+    ):
+        return finish(outcome(
+            "BLACK",
+            "Recipient registration or authorization is not valid."
+        ))
+
+    if (
+        partner["business_partner_status"] != "ACTIVE"
+        or contact["contact_status"] != "ACTIVE"
+        or authorization["authorization_status"] != "AUTHORIZED"
+    ):
+        return finish(gray("Active recipient authorization is unresolved."))
+
+    allowed = authorization["authorized_information_types"]
+
+    if not isinstance(allowed, list) or not all(
+        isinstance(item, str) for item in allowed
+    ):
+        return finish(gray("Invalid authorized information type list."))
+
+    confidential = {
+        record["information_type_id"]
+        for record in classifications
+        if record["confidentiality_classification"] in {
+            "CONFIDENTIAL", "STRICTLY_CONFIDENTIAL"
+        }
+    }
+
+    confirmed = {
+        item["information_type_id"]
+        for item in content["identified_information_types"]
+    }
+
+    outside_scope = (confirmed & confidential) - set(allowed)
+
+    if outside_scope:
+        return finish(outcome(
+            "BLACK",
+            "Recipient authorization does not cover: "
+            + ", ".join(sorted(outside_scope))
+        ))
+
+    if (
+        content["evaluation_state"] != "WHITE"
+        or content["suspected_information_types"]
+        or not (confirmed & confidential)
+    ):
+        return finish(gray(
+            "Completeness of confidential information "
+            "identification is unresolved."
+        ))
+
+    return finish(outcome(
+        "WHITE",
+        "Recipient registration and authorization cover "
+        "the identified confidential information."
+    ))
+
 EVALUATORS = {
+
+    "external_recipient_authorization_check":
+        external_recipient_authorization_check,
 
     "folder_disclosure_requirements_check":
         folder_disclosure_requirements_check,
