@@ -58,6 +58,7 @@ def build_periodic_report(
     reporting_configuration_id="RPT-CONF-PS-001",
     reporting_configuration_version="0.1",
     intake_coverage=None,
+    expedited_reports=None,
 ):
     """Aggregate supplied evidence without authorizing external reporting.
 
@@ -347,6 +348,186 @@ def build_periodic_report(
     if not estimated_period_balance:
         finding("ESTIMATED_PERIOD_BALANCE_MISMATCH")
 
+    # D-5 expedited reporting aggregation.
+
+    expedited_input_supplied = expedited_reports is not None
+
+    if expedited_reports is None:
+        expedited_reports = []
+
+    if not isinstance(expedited_reports, list):
+        raise ValueError("Expedited reports must be a list.")
+
+    expedited_report_ids = set()
+    expedited_groups = defaultdict(list)
+    period_expedited_report_ids = set()
+
+    for report in expedited_reports:
+        if report.get("report_type") != "EXPEDITED_REPORT":
+            raise ValueError("Invalid expedited report type.")
+
+        if report.get("operational_use_authorized") is not False:
+            raise ValueError("Report is outside reference scope.")
+
+        report_id = report.get("report_id")
+        event_id = report.get("event_id")
+        transaction_id = report.get("transaction_id")
+        version = report.get("report_version")
+
+        if not all(identifier(value) for value in (
+            report_id, event_id, transaction_id
+        )):
+            raise ValueError("Missing expedited report identity.")
+
+        if report_id in expedited_report_ids:
+            raise ValueError("Duplicate expedited report identifier.")
+
+        if type(version) is not int or version < 1:
+            raise ValueError("Invalid expedited report version.")
+
+        if report.get("reportability_status") not in (
+            "REPORTABLE",
+            "NOT_REPORTABLE",
+            "UNDETERMINED",
+        ):
+            raise ValueError("Invalid reportability status.")
+
+        generated = timestamp(report["generated_at"])
+        detected = timestamp(report["event_detected_at"])
+
+        if detected > generated:
+            raise ValueError("Event detection follows report generation.")
+
+        expedited_report_ids.add(report_id)
+
+        if generated >= end:
+            continue
+
+        if transaction_id not in transaction_index:
+            finding(
+                "EXPEDITED_REPORT_TRANSACTION_NOT_SUPPLIED",
+                report_id=report_id,
+                transaction_id=transaction_id,
+            )
+
+        expedited_groups[event_id].append(report)
+
+        if start <= generated < end:
+            period_expedited_report_ids.add(report_id)
+
+    expedited_event_rows = []
+    newly_detected_event_ids = set()
+    carried_forward_event_ids = set()
+
+    for event_id, reports in sorted(expedited_groups.items()):
+        reports.sort(key=lambda row: row["report_version"])
+
+        latest = reports[-1]
+        transaction_id = latest["transaction_id"]
+        detected = timestamp(latest["event_detected_at"])
+
+        versions_seen = set()
+        history_complete = True
+        previous_id = None
+
+        for expected_version, report in enumerate(reports, start=1):
+            version = report["report_version"]
+
+            if version in versions_seen:
+                raise ValueError("Duplicate event report version.")
+
+            versions_seen.add(version)
+
+            if report["transaction_id"] != transaction_id:
+                raise ValueError("Event transaction mismatch.")
+
+            if timestamp(report["event_detected_at"]) != detected:
+                raise ValueError("Event detection timestamp changed.")
+
+            if (
+                version != expected_version
+                or report.get("previous_report_id") != previous_id
+            ):
+                history_complete = False
+
+            previous_id = report["report_id"]
+
+        if not history_complete:
+            finding(
+                "EXPEDITED_REPORT_HISTORY_INCOMPLETE",
+                event_id=event_id,
+            )
+
+        period_report_ids = [
+            report["report_id"]
+            for report in reports
+            if report["report_id"] in period_expedited_report_ids
+        ]
+
+        if start <= detected < end:
+            newly_detected_event_ids.add(event_id)
+
+        elif detected < start and (
+            period_report_ids
+            or latest.get("event_status") != "CLOSED"
+        ):
+            carried_forward_event_ids.add(event_id)
+
+        else:
+            continue
+
+        expedited_event_rows.append({
+            "event_id": event_id,
+            "transaction_id": transaction_id,
+            "event_detected_at": detected.isoformat(),
+            "latest_report_id": latest["report_id"],
+            "latest_report_version": latest["report_version"],
+            "reportability_status":
+                latest["reportability_status"],
+            "event_status":
+                latest.get("event_status", "UNDETERMINED"),
+            "review_status":
+                latest.get("review_status", "UNDETERMINED"),
+            "unresolved_information":
+                latest.get("unresolved_information", []),
+            "source_report_ids": [
+                report["report_id"] for report in reports
+            ],
+            "period_report_ids": period_report_ids,
+            "supplied_history_linkage_complete":
+                history_complete,
+        })
+
+    expedited_reporting_summary = {
+        "input_status": (
+            "SUPPLIED"
+            if expedited_input_supplied
+            else "NOT_SUPPLIED"
+        ),
+        "scope": "SUPPLIED_REPORT_HISTORY_AT_CUTOFF",
+        "supplied_report_count": len(expedited_report_ids),
+        "reports_generated_during_period_count":
+            len(period_expedited_report_ids),
+        "unique_event_count": len(expedited_event_rows),
+        "newly_detected_event_count":
+            len(newly_detected_event_ids),
+        "carried_forward_event_count":
+            len(carried_forward_event_ids),
+        "reportability_status_counts": distribution(
+            row["reportability_status"]
+            for row in expedited_event_rows
+        ),
+        "event_status_counts": distribution(
+            row["event_status"]
+            for row in expedited_event_rows
+        ),
+        "source_report_ids": sorted(expedited_report_ids),
+        "period_report_ids": sorted(period_expedited_report_ids),
+        "events": expedited_event_rows,
+        "independent_report_coverage_verified": False,
+        "report_history_authenticity_verified": False,
+    }    
+    
     axis_summary = {}
 
     for axis in ("ACT", "RSK", "EVL", "EXC", "VIG"):
@@ -451,6 +632,9 @@ def build_periodic_report(
             "vigilance_event_ids": sorted(event_ids),
         },
 
+        "expedited_reporting_summary":
+            expedited_reporting_summary,
+        
         "evidence_summary": {
             "completeness_counts": distribution(completeness),
             "open_gap_type_counts": distribution(gap_types),
@@ -483,6 +667,9 @@ def build_periodic_report(
             "Risk classifications do not establish realized harm.",
             "Evaluation states do not establish evaluation correctness.",
             "Exposure-based rates are not calculated.",
+            "Expedited reporting counts use supplied report history only.",
+            "Event counts and report counts are distinct.",
+            "Expedited report coverage and authenticity are not independently verified.",
         ],
 
         "review_status": "PENDING",
