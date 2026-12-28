@@ -76,7 +76,7 @@ class ReportingIntegrationTests(unittest.TestCase):
 
         detected = datetime.fromisoformat(
             transaction["updated_at"].replace("Z", "+00:00")
-        ) + timedelta(seconds=1)
+        )
 
         event = {
             "event_id": "INTEGRATION-EVENT-001",
