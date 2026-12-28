@@ -1,0 +1,354 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Decision-State Evidence Transaction Schema",
+  "description": "Transaction-level evidence collection for the Project Sakura reference implementation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id",
+    "schema_version",
+    "data_model_id",
+    "data_model_version",
+    "transaction_id",
+    "parent_transaction_id",
+    "related_transaction_ids",
+    "transaction_status",
+    "evidence_completeness",
+    "created_at",
+    "updated_at",
+    "records",
+    "evidence_gaps",
+    "implementation_environment",
+    "operational_use_authorized"
+  ],
+  "properties": {
+    "schema_id": {
+      "const": "DSE-SCH-002"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "data_model_id": {
+      "const": "DSE-DM-001"
+    },
+    "data_model_version": {
+      "const": "1.0"
+    },
+    "transaction_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "parent_transaction_id": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "related_transaction_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/identifier"
+      }
+    },
+    "transaction_status": {
+      "type": "string",
+      "enum": [
+        "OPEN",
+        "CLOSED"
+      ]
+    },
+    "evidence_completeness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "checked_at",
+        "validation_configuration_id",
+        "validation_configuration_version"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "NOT_ASSESSED",
+            "COMPLETE",
+            "INCOMPLETE",
+            "UNDETERMINED"
+          ]
+        },
+        "checked_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "validation_configuration_id": {
+          "$ref": "#/$defs/nullable_identifier"
+        },
+        "validation_configuration_version": {
+          "$ref": "#/$defs/nullable_identifier"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NOT_ASSESSED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "checked_at": {
+                "type": "null"
+              },
+              "validation_configuration_id": {
+                "type": "null"
+              },
+              "validation_configuration_version": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "checked_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "validation_configuration_id": {
+                "$ref": "#/$defs/identifier"
+              },
+              "validation_configuration_version": {
+                "$ref": "#/$defs/identifier"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "02-dse-record-schema.json"
+      }
+    },
+    "evidence_gaps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence_gap"
+      }
+    },
+    "implementation_environment": {
+      "const": "REFERENCE_IMPLEMENTATION"
+    },
+    "operational_use_authorized": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "nullable_identifier": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidence_category": {
+      "type": "string",
+      "enum": [
+        "CONTENT",
+        "FACT",
+        "POLICY",
+        "EVALUATION",
+        "PROCESS",
+        "DECISION_STATE",
+        "AUTHORITY",
+        "EXECUTION",
+        "OUTCOME"
+      ]
+    },
+    "evidence_gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gap_id",
+        "transaction_id",
+        "evidence_category",
+        "gap_type",
+        "gap_status",
+        "expected_record_id",
+        "related_record_ids",
+        "detected_at",
+        "description",
+        "resolved_at",
+        "resolution_record_ids"
+      ],
+      "properties": {
+        "gap_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "transaction_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "evidence_category": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidence_category"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gap_type": {
+          "type": "string",
+          "enum": [
+            "MISSING_REQUIRED_RECORD",
+            "MISSING_REQUIRED_FIELD",
+            "UNRESOLVED_REFERENCE",
+            "INVALID_RECORD",
+            "DUPLICATE_RECORD_IDENTIFIER",
+            "TRANSACTION_IDENTIFIER_MISMATCH",
+            "VERSION_INFORMATION_MISSING",
+            "INTEGRITY_UNVERIFIED",
+            "OTHER"
+          ]
+        },
+        "gap_status": {
+          "type": "string",
+          "enum": [
+            "OPEN",
+            "RESOLVED"
+          ]
+        },
+        "expected_record_id": {
+          "$ref": "#/$defs/nullable_identifier"
+        },
+        "related_record_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "detected_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "resolved_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resolution_record_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "gap_status": {
+                "const": "RESOLVED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "resolved_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "resolution_record_ids": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "resolved_at": {
+                "type": "null"
+              },
+              "resolution_record_ids": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "evidence_completeness": {
+            "properties": {
+              "status": {
+                "const": "COMPLETE"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "records": {
+            "minItems": 1
+          },
+          "evidence_gaps": {
+            "items": {
+              "properties": {
+                "gap_status": {
+                  "const": "RESOLVED"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
