@@ -1572,6 +1572,12 @@ def evaluate(context, binding, config_path, adapter=None):
         evaluation_result["decision"]["execution_decision_performed"]
     )
 
+    from authority import generate_authority
+
+    evaluation_result["authority"] = generate_authority(
+        evaluation_result
+    )
+
     return evaluation_result
 
 
