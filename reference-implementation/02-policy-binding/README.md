@@ -102,7 +102,7 @@ Evidence (DSE).
 - [Machine Vigilance](../03-machine-vigilance/)
 - [Execution Boundary](../04-execution-boundary/)
 - [Data Model](../05-data-model/)
-- [AIDOA](../06-aidoa/)
+- [AIDOA](../06-reporting-aidoa/)
 - [Integrated Demo](../99-integrated-demo/)
 
 ## Development Status
