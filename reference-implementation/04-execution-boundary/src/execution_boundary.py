@@ -22,6 +22,10 @@ from validate_configuration import (
     validate_configuration,
 )
 
+from verify_execution_context import (
+    verify_execution_context,
+)
+
 def verify_upstream(evaluation_result):
 
     transaction_id = evaluation_result.get("transaction_id")
@@ -221,6 +225,35 @@ def evaluate_execution_boundary(
         return finish(
             upstream["disposition"],
             upstream["rationale"],
+        )
+
+    evaluated_context = evaluation_result.get(
+        "evaluated_context"
+    )
+
+    if (
+        isinstance(evaluated_context, dict)
+        and evaluated_context.get("transaction_id")
+        != transaction_id
+    ):
+        return finish(
+            "DENY",
+            "Evaluated context transaction identifier does not match.",
+        )
+
+    context_verification = verify_execution_context(
+        evaluated_context,
+        execution_context,
+    )
+
+    checks["execution_context_verification"] = (
+        context_verification
+    )
+
+    if context_verification["disposition"] != "CONTINUE":
+        return finish(
+            context_verification["disposition"],
+            context_verification["rationale"],
         )
 
     technical = check_execution_conditions(
