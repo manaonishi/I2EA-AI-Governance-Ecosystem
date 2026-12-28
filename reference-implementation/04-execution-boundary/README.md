@@ -453,3 +453,264 @@ The illustrative conditions and scenarios presented in this document do not cons
 
 Further technical development will address implementation mechanisms, interface specifications, configuration structures, intervention authority, and execution path coverage.
 
+---
+
+## Reference Implementation: Execution Pipeline
+
+The Project Sakura reference implementation demonstrates
+the deterministic enforcement of execution conditions,
+from the initial Execution Boundary check through
+simulated execution and the generation of Execution
+and Outcome evidence.
+
+### Implementation Components
+
+| Component | Responsibility |
+| --- | --- |
+| `execution_boundary.py` | Initial enforcement of upstream Decisions and independent execution conditions. |
+| `validate_configuration.py` | Validation of the Execution Boundary configuration. |
+| `verify_execution_context.py` | Verification of consistency between evaluated and actual execution contexts. |
+| `load_technical_authorization.py` | Retrieval of technical authorization information. |
+| `technical_boundary.py` | Enforcement of authorized device and AI model conditions. |
+| `additional_conditions.py` | Handling of additional execution requirements. |
+| `direct_intervention.py` | Verification and enforcement of applicable Stop instructions. |
+| `pre_execution_check.py` | Reverification of execution conditions immediately before execution. |
+| `runtime_execution_control.py` | Monitoring, interruption, and safe-state confirmation during simulated execution. |
+| `execution_lifecycle.py` | Coordination of the simulated execution lifecycle. |
+| `simulated_execution.py` | Simulation of execution, completion, and interruption. |
+| `execution_evidence.py` | Generation of transaction-linked Execution and Outcome records. |
+| `execution_pipeline.py` | Integration of the execution control and evidence generation components. |
+
+### Execution Control Flow
+
+```mermaid
+flowchart TD
+    A[Evaluation / Decision / Authority]
+    B[Initial Execution Boundary Check]
+    C{Execution permitted?}
+    D[Pre-Execution Check]
+    E{Execution conditions satisfied?}
+    F[Simulated Execution]
+    G[Runtime Execution Control]
+    H{Runtime disposition}
+    I[Continue Execution]
+    J[Stop Execution]
+    K[Safe-State Verification]
+    L[Execution Evidence]
+    M[Outcome Evidence]
+    N[Decision-State Evidence]
+
+    A --> B --> C
+    C -->|ALLOW| D
+    C -->|HOLD or DENY| L
+    D --> E
+    E -->|ALLOW| F
+    E -->|HOLD or DENY| L
+    F --> G --> H
+    H -->|CONTINUE| I
+    I -->|Additional steps| G
+    I -->|Completed| L
+    H -->|STOP| J --> K --> L
+    L --> M
+    M -.->|Subsequent integration| N
+```
+
+This flow illustrates the principal execution control
+paths. Additional failure-handling paths are implemented
+within the individual components.
+
+### Pre-Execution Verification
+
+An initial ALLOW disposition does not constitute
+unconditional permission to execute.
+
+Immediately before execution, the reference implementation
+retrieves the current execution context and intervention
+information and performs another Execution Boundary check.
+
+Changes to execution conditions, including document
+identity, document content hash, recipient information,
+device authorization, and applicable Stop instructions,
+may prevent execution.
+
+An initial HOLD or DENY disposition is preserved.
+
+The reference implementation does not independently
+resolve upstream evaluation uncertainty or modify
+the upstream Decision.
+
+### Runtime Execution Control
+
+During simulated execution, intervention information
+is checked before each execution step.
+
+When an applicable Stop instruction is identified,
+or when required intervention information cannot be
+verified, the execution component is instructed to stop.
+
+The implementation distinguishes between:
+
+- A Stop instruction being issued.
+- Execution stopping being confirmed.
+- A safe state being confirmed.
+- Further human intervention being required.
+
+These conditions are recorded separately.
+
+A Stop instruction alone does not constitute evidence
+that execution has successfully stopped or that a safe
+state has been established.
+
+### Execution Dispositions and States
+
+Execution dispositions and execution states represent
+different aspects of execution control.
+
+| Execution Disposition | Meaning |
+| --- | --- |
+| ALLOW | Execution is permitted within the applicable conditions. |
+| HOLD | Execution is withheld pending resolution of uncertainty or unmet requirements. |
+| DENY | Execution is prohibited. |
+| STOP | Ongoing or potentially initiated execution is subject to interruption. |
+
+| Execution State | Meaning |
+| --- | --- |
+| NOT_STARTED | Execution has not been initiated. |
+| START_UNCONFIRMED | Successful initiation of execution has not been confirmed. |
+| IN_PROGRESS | Execution is ongoing. |
+| COMPLETED | Simulated execution has completed. |
+| STOP_UNCONFIRMED | Successful interruption has not been confirmed. |
+| STOPPED | Interruption has been confirmed, but a safe state has not been confirmed. |
+| SAFE_STATE | A safe state has been confirmed within the simulated environment. |
+
+CONTINUE is an intermediate runtime control disposition,
+rather than a final execution disposition.
+
+### Execution and Outcome Evidence
+
+Execution and Outcome are generated as separate,
+transaction-linked evidence records.
+
+The Execution record preserves:
+
+- Transaction ID and parent Transaction ID, where available.
+- Decision ID.
+- Authority Record ID.
+- Upstream Decision.
+- Execution disposition and execution state.
+- Execution initiation and completion timestamps.
+- Pre-execution verification results.
+- Runtime monitoring and intervention results.
+- Simulated execution step results.
+- Execution errors.
+- Human intervention requirements.
+
+The Outcome record preserves:
+
+- Transaction ID.
+- Execution ID.
+- Decision ID and Authority Record ID.
+- Execution disposition and execution state.
+- Recorded execution outcome.
+- Human intervention requirements.
+- Simulation and operational authorization indicators.
+
+The upstream Decision is preserved independently of
+the final execution disposition.
+
+For example, an upstream ALLOW Decision may coexist
+with a subsequent DENY or STOP disposition.
+
+Under the normal pipeline path, evidence is generated
+for completed, withheld, prohibited, and interrupted
+execution requests.
+
+The absence of actual execution does not remove a
+request from the intended evidence coverage.
+
+### Integration with Decision-State Evidence
+
+The Execution and Outcome records provide inputs
+for subsequent integration with Decision-State Evidence
+(DSE).
+
+Transaction identifiers and explicit record references
+are used to maintain relationships between Decision,
+Authority, Execution, and Outcome.
+
+The current implementation generates these records
+in memory.
+
+Persistent storage, comprehensive evidence coverage,
+duplicate prevention, and tamper-evident recording
+are addressed as subsequent implementation requirements.
+
+### Testing
+
+The reference implementation includes unit tests
+and integrated scenario tests.
+
+The test suite covers:
+
+- Execution Boundary configuration validation.
+- Enforcement of upstream Decisions.
+- Technical authorization conditions.
+- Execution context consistency.
+- Direct intervention.
+- Pre-execution verification.
+- Runtime execution control.
+- Execution lifecycle management.
+- Execution and Outcome evidence generation.
+- Integration with Policy Binding and Machine Vigilance.
+
+From the `reference-implementation` directory,
+the Execution Boundary test suite can be invoked using:
+
+```bash
+python -m unittest discover -s 04-execution-boundary/tests -v
+```
+
+The Machine Vigilance test suite can be invoked using:
+
+```bash
+python -m unittest discover -s 03-machine-vigilance/tests -v
+```
+
+The integrated tests use simulated AI evaluation
+responses and do not require a commercial AI API.
+
+### Implementation Scope and Limitations
+
+This implementation is a research-oriented reference
+implementation for Project Sakura.
+
+It demonstrates the architectural separation of
+substantive evaluation, Decision, Authority,
+execution control, and evidence generation.
+
+The following limitations apply:
+
+- All execution is simulated.
+- No actual external document transmission is performed.
+- No operational execution authorization is granted.
+- Intervention authority is represented using scenario data.
+- Safe-state verification is limited to the simulated
+  execution component.
+- Runtime monitoring is performed at execution step
+  boundaries rather than through continuous asynchronous
+  enforcement.
+- Atomic verification and execution are not implemented.
+- Real-time timeout enforcement is not implemented.
+- Mandatory waiting periods, external verification,
+  and final human approval are represented as configurable
+  requirements, but their complete enforcement mechanisms
+  are not implemented.
+- Persistent and tamper-evident evidence storage is
+  not implemented.
+- Comprehensive exception-path evidence preservation
+  and duplicate execution prevention remain subsequent
+  implementation requirements.
+
+The reference implementation must not be interpreted
+as a production-ready execution enforcement system
+or as evidence of operational safety certification.
