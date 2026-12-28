@@ -16,7 +16,8 @@ and operational scenarios.
 | [03. Machine Vigilance](03-machine-vigilance/) | Evaluation and operational monitoring |
 | [04. Execution Boundary](04-execution-boundary/) | Authorization and execution control |
 | [05. Data Model](05-data-model/) | Information exchange, traceability, and Decision-State Evidence (DSE) |
-| [06. Integrated Demo](06-integrated-demo/) | Governance configuration and runtime governance |
+| [06. Reporting and AIDOA](06-reporting-aidoa/) | Classification, periodic reporting, expedited reporting, and development feedback |
+| [99. Integrated Demo](99-integrated-demo/) | End-to-end demonstration of governed AI execution |
 
 ## Development Status
 
