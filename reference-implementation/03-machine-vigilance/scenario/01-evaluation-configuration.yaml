@@ -213,6 +213,8 @@ evaluation_rules:
     evaluator: prohibited_information_disclosure_check
     fact_groups:
       - information_disclosure
+    dependencies:
+      - EVR-009
     criteria:
       - Identify the information subject to disclosure.
       - Verify its external disclosure classification.
