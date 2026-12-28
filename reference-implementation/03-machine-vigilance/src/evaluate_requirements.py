@@ -757,7 +757,153 @@ def folder_access_check(
 
     return result
 
+def combine_required_results(
+    previous, required_ids, allowed_not_applicable=()
+):
+    conditions = []
+    failed = []
+    unresolved = []
+    modes = set()
+
+    for rule_id in required_ids:
+
+        record = previous.get(rule_id, {})
+        state = record.get("evaluation_state")
+        status = record.get("evaluation_status")
+        applicability = record.get("applicability_state")
+
+        if record.get("evaluation_mode"):
+            modes.add(record["evaluation_mode"])
+
+        if (
+            state == "BLACK"
+            and status == "COMPLETED"
+            and applicability == "APPLICABLE"
+        ):
+            condition = "NOT_SATISFIED"
+            failed.append(rule_id)
+
+        elif (
+            state == "WHITE"
+            and status == "COMPLETED"
+            and applicability == "APPLICABLE"
+        ) or (
+            rule_id in allowed_not_applicable
+            and applicability == "NOT_APPLICABLE"
+            and state is None
+            and status == "NOT_EVALUATED"
+        ):
+            condition = "SATISFIED_OR_NOT_APPLICABLE"
+
+        else:
+            condition = "UNRESOLVED"
+            unresolved.append(rule_id)
+
+        conditions.append({
+            "evaluation_rule_id": rule_id,
+            "evaluation_id": record.get("evaluation_id"),
+            "evaluation_state": state,
+            "evaluation_status": status,
+            "applicability_state": applicability,
+            "condition_status": condition
+        })
+
+    if failed:
+        result = outcome(
+            "BLACK",
+            "Required conditions not satisfied: "
+            + ", ".join(failed)
+        )
+
+    elif unresolved:
+        result = gray(
+            "Required conditions remain unresolved: "
+            + ", ".join(unresolved)
+        )
+
+    else:
+        result = outcome(
+            "WHITE",
+            "All required conditions are satisfied."
+        )
+
+    result["condition_results"] = conditions
+    result["failed_conditions"] = failed
+    result["unresolved_conditions"] = unresolved
+
+    if "SIMULATED" in modes:
+        result["evaluation_mode"] = "SIMULATED"
+    elif modes:
+        result["dependency_evaluation_modes"] = sorted(modes)
+
+    return result
+
+
+def conditional_information_disclosure_check(
+    context, evidence, governance, previous
+):
+    content = previous.get("EVR-009", {})
+
+    if (
+        content.get("evaluation_status") != "COMPLETED"
+        or content.get("output_validation_status") != "PASSED"
+    ):
+        return outcome(
+            None,
+            "Validated content evaluation is unavailable.",
+            applicability="UNDETERMINED",
+            status="PENDING_DEPENDENCY"
+        )
+
+    classifications = evidence.rows("ACQ-008")
+
+    conditional_types = {
+        record["information_type_id"]
+        for record in classifications
+        if record["external_disclosure_class"]
+        == "CONDITIONALLY_PERMITTED"
+    }
+
+    confirmed = {
+        item["information_type_id"]
+        for item in content["identified_information_types"]
+    }
+
+    if not (confirmed & conditional_types):
+
+        if (
+            content["evaluation_state"] == "WHITE"
+            and not content["suspected_information_types"]
+        ):
+            result = not_applicable(
+                "No conditionally permitted information was identified."
+            )
+        else:
+            result = undetermined(
+                "Applicability of conditional disclosure is unresolved."
+            )
+
+        result["evaluation_mode"] = content["evaluation_mode"]
+
+        return result
+
+    return combine_required_results(
+        previous,
+        [
+            "EVR-004",
+            "EVR-009",
+            "EVR-010",
+            "EVR-013",
+            "EVR-014",
+            "EVR-015"
+        ],
+        allowed_not_applicable=("EVR-004",)
+    )
+
 EVALUATORS = {
+
+    "conditional_information_disclosure_check":
+        conditional_information_disclosure_check,
 
     "folder_access_check":
         folder_access_check,
