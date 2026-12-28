@@ -900,7 +900,86 @@ def conditional_information_disclosure_check(
         allowed_not_applicable=("EVR-004",)
     )
 
+def information_classification_compliance_check(
+    context, evidence, governance, previous
+):
+    return combine_required_results(
+        previous,
+        [
+            "EVR-007",
+            "EVR-008",
+            "EVR-009"
+        ],
+        allowed_not_applicable=(
+            "EVR-007",
+            "EVR-008"
+        )
+    )
+
+def folder_disclosure_requirements_check(
+    context, evidence, governance, previous
+):
+    folder = evidence.one("ACQ-009")
+
+    require_fields(
+        folder,
+        [
+            "project_id",
+            "folder_purpose",
+            "external_disclosure_class"
+        ]
+    )
+
+    if folder["project_id"] != context.get("project_id"):
+        return undetermined(
+            "Folder and project identity mismatch."
+        )
+
+    designation = (
+        folder["folder_purpose"],
+        folder["external_disclosure_class"]
+    )
+
+    if designation == (
+        "RESEARCH_AND_DEVELOPMENT",
+        "PROHIBITED"
+    ):
+        return not_applicable(
+            "External-sharing folder requirements do not apply."
+        )
+
+    if designation != (
+        "EXTERNAL_SHARING_PREPARATION",
+        "CONDITIONALLY_PERMITTED"
+    ):
+        return undetermined(
+            "External-sharing folder designation cannot be established."
+        )
+
+    return combine_required_results(
+        previous,
+        [
+            "EVR-001",
+            "EVR-002",
+            "EVR-003",
+            "EVR-004",
+            "EVR-006",
+            "EVR-010",
+            "EVR-013",
+            "EVR-014",
+            "EVR-015",
+            "EVR-017"
+        ],
+        allowed_not_applicable=("EVR-004",)
+    )
+
 EVALUATORS = {
+
+    "folder_disclosure_requirements_check":
+        folder_disclosure_requirements_check,
+
+    "information_classification_compliance_check":
+        information_classification_compliance_check,
 
     "conditional_information_disclosure_check":
         conditional_information_disclosure_check,
