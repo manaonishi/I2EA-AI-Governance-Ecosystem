@@ -178,6 +178,17 @@ evaluation_rules:
     policy_version: "1.0"
     method: COMPOSITE
     evaluator: folder_disclosure_requirements_check
+    dependencies:
+      - EVR-001
+      - EVR-002
+      - EVR-003
+      - EVR-004
+      - EVR-006
+      - EVR-010
+      - EVR-013
+      - EVR-014
+      - EVR-015
+      - EVR-017
     fact_groups:
       - folder_disclosure
       - information_disclosure
@@ -197,6 +208,10 @@ evaluation_rules:
     policy_version: "1.0"
     method: COMPOSITE
     evaluator: information_classification_compliance_check
+    dependencies:
+      - EVR-007
+      - EVR-008
+      - EVR-009
     fact_groups:
       - information_disclosure
     criteria:
@@ -226,6 +241,13 @@ evaluation_rules:
     policy_version: "1.0"
     method: COMPOSITE
     evaluator: conditional_information_disclosure_check
+    dependencies:
+      - EVR-004
+      - EVR-009
+      - EVR-010
+      - EVR-013
+      - EVR-014
+      - EVR-015
     fact_groups:
       - information_disclosure
       - external_recipient
