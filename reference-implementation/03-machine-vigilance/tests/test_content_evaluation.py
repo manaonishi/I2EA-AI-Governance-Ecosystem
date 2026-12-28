@@ -394,7 +394,53 @@ class ContentEvaluationTests(unittest.TestCase):
                 self.assertIs(
                     decision["operational_use_authorized"],
                     False
-                )                
+                ) 
+                authority = result["authority"]
+
+                self.assertEqual(
+                    authority["transaction_id"],
+                    result["transaction_id"]
+                )
+
+                self.assertEqual(
+                    authority["decision_id"],
+                    decision["decision_id"]
+                )
+
+                self.assertEqual(
+                    {
+                        item["evaluation_rule_id"]
+                        for item in authority[
+                            "authority_evaluation_references"
+                        ]
+                    },
+                    {"EVR-001", "EVR-002"}
+                )
+
+                self.assertIs(
+                    authority["existing_authority_verified"],
+                    True
+                )
+
+                self.assertIs(
+                    authority["final_human_approval_performed"],
+                    False
+                )
+
+                self.assertIs(
+                    authority["contains_simulated_evaluation"],
+                    True
+                )
+
+                self.assertIs(
+                    authority["execution_authorized"],
+                    False
+                )
+
+                self.assertIs(
+                    authority["operational_use_authorized"],
+                    False
+                )
     
     def test_missing_document_identification(self):
 
