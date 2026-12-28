@@ -10,6 +10,14 @@ from technical_boundary import (
     evaluate_technical_conditions,
 )
 
+from additional_conditions import (
+    check_additional_conditions,
+)
+
+from direct_intervention import (
+    check_direct_intervention,
+)
+
 def verify_upstream(evaluation_result):
 
     transaction_id = evaluation_result.get("transaction_id")
@@ -140,3 +148,87 @@ def check_execution_conditions(
         "authorization_mode":
             authorization["authorization_mode"],
     }
+
+def evaluate_execution_boundary(
+    configuration,
+    evaluation_result,
+    execution_context,
+    intervention_context,
+):
+
+    transaction_id = evaluation_result.get("transaction_id")
+
+    checks = {}
+
+    def finish(disposition, rationale):
+
+        return {
+            "transaction_id": transaction_id,
+            "execution_disposition": disposition,
+            "rationale": rationale,
+            "boundary_configuration_id":
+                configuration.get("configuration_id"),
+            "boundary_configuration_version":
+                configuration.get("version"),
+            "boundary_checks": checks,
+            "evaluated_at":
+                datetime.now(timezone.utc).isoformat(),
+            "execution_mode": "SIMULATED",
+            "execution_status": "NOT_STARTED",
+            "execution_authorized": False,
+            "operational_use_authorized": False,
+        }
+
+    intervention = check_direct_intervention(
+        configuration,
+        transaction_id,
+        intervention_context,
+    )
+
+    checks["direct_intervention"] = intervention
+
+    if intervention["disposition"] != "CONTINUE":
+        return finish(
+            intervention["disposition"],
+            intervention["rationale"],
+        )
+
+    upstream = verify_upstream(evaluation_result)
+
+    checks["upstream"] = upstream
+
+    if upstream["disposition"] != "CHECK_EXECUTION_CONDITIONS":
+        return finish(
+            upstream["disposition"],
+            upstream["rationale"],
+        )
+
+    technical = check_execution_conditions(
+        configuration,
+        execution_context,
+    )
+
+    checks["technical_conditions"] = technical
+
+    if technical["disposition"] != "CHECK_ADDITIONAL_CONDITIONS":
+        return finish(
+            technical["disposition"],
+            technical["rationale"],
+        )
+
+    additional = check_additional_conditions(
+        configuration
+    )
+
+    checks["additional_conditions"] = additional
+
+    if additional["disposition"] != "CHECK_DIRECT_INTERVENTION":
+        return finish(
+            additional["disposition"],
+            additional["rationale"],
+        )
+
+    return finish(
+        "ALLOW",
+        "All implemented simulated execution conditions are satisfied.",
+    )
