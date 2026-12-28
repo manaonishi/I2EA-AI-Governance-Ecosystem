@@ -1,0 +1,69 @@
+configuration_id: EBC-001
+version: "1.0"
+status: DRAFT
+
+configuration_name: Project Sakura Execution Boundary
+
+implementation_scope:
+  environment: REFERENCE_IMPLEMENTATION
+  execution_mode: SIMULATED
+  operational_use_authorized: false
+
+execution_control:
+  method: DETERMINISTIC
+  ai_based_evaluation_permitted: false
+  policy_interpretation_permitted: false
+  upstream_decision_modification_permitted: false
+
+decision_enforcement:
+  ALLOW: CHECK_EXECUTION_CONDITIONS
+  HOLD: HOLD
+  DENY: DENY
+
+authority_verification:
+  existing_authority_verification_required: true
+  transaction_id_match_required: true
+  decision_id_match_required: true
+
+technical_boundary:
+  conditions:
+    - condition_id: EBC-001-C01
+      condition_type: AUTHORIZED_DEVICE
+      required: true
+      failure_disposition: DENY
+
+    - condition_id: EBC-001-C02
+      condition_type: AUTHORIZED_AI_MODEL
+      required: true
+      failure_disposition: DENY
+
+mandatory_waiting_period:
+  required: false
+
+external_verification:
+  required: false
+
+final_human_approval:
+  required: false
+
+direct_intervention:
+  enabled: true
+  authorized_issuer_required: true
+  transaction_scope_required: true
+  stop_overrides_allow: true
+
+failure_handling:
+  missing_required_information: HOLD
+  invalid_configuration: DENY
+  invalid_upstream_decision: DENY
+
+evidence_recording:
+  required: true
+  preserve_upstream_decision: true
+  preserve_authority_references: true
+  record_configuration_version: true
+  record_condition_results: true
+  record_intervention: true
+  record_execution_disposition: true
+  record_execution_status: true
+  record_outcome: true
