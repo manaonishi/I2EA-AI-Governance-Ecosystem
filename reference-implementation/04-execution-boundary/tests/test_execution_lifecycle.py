@@ -526,5 +526,139 @@ class ExecutionLifecycleTests(unittest.TestCase):
         self.intervention_provider.assert_not_called()
 
 
+    def test_execution_start_not_confirmed(self):
+
+        with patch.object(
+            self.execution,
+            "start",
+            return_value=False,
+        ):
+
+            result = self.check(
+                "STOP",
+                "STOP_UNCONFIRMED",
+                "EXECUTION_INTERRUPTED",
+            )
+
+        self.assertIs(
+            result["human_intervention_required"],
+            True,
+        )
+
+        self.assertEqual(
+            result["step_results"],
+            [],
+        )
+
+        self.assertIn(
+            {
+                "stage": "EXECUTION_START",
+                "error_type": "START_NOT_CONFIRMED",
+            },
+            result["errors"],
+        )
+
+    def test_execution_start_exception(self):
+
+        with patch.object(
+            self.execution,
+            "start",
+            side_effect=RuntimeError(
+                "Execution start failed."
+            ),
+        ):
+
+            result = self.check(
+                "STOP",
+                "STOP_UNCONFIRMED",
+                "EXECUTION_INTERRUPTED",
+            )
+
+        self.assertIs(
+            result["human_intervention_required"],
+            True,
+        )
+
+        self.assertEqual(
+            result["step_results"],
+            [],
+        )
+
+    def test_invalid_step_response(self):
+
+        with patch.object(
+            self.execution,
+            "step",
+            return_value=None,
+        ):
+
+            result = self.check(
+                "STOP",
+                "SAFE_STATE",
+                "EXECUTION_INTERRUPTED",
+            )
+
+        self.assert_safe_stop(result)
+
+        self.assertEqual(
+            result["step_results"],
+            [],
+        )
+
+    def test_invalid_step_status(self):
+
+        with patch.object(
+            self.execution,
+            "step",
+            return_value={
+                "status": "UNKNOWN",
+            },
+        ):
+
+            result = self.check(
+                "STOP",
+                "SAFE_STATE",
+                "EXECUTION_INTERRUPTED",
+            )
+
+        self.assert_safe_stop(result)
+
+        self.assertEqual(
+            result["step_results"],
+            [],
+        )
+
+    def test_restart_after_stop_rejected(self):
+
+        self.intervention_provider.side_effect = (
+            self.stop_after_first_step
+        )
+
+        result = self.check(
+            "STOP",
+            "SAFE_STATE",
+            "EXECUTION_INTERRUPTED",
+        )
+
+        self.assert_safe_stop(result)
+
+        self.assertIs(
+            self.execution.start(
+                self.transaction_id
+            ),
+            False,
+        )
+
+        with self.assertRaises(RuntimeError):
+
+            self.execution.step(
+                self.transaction_id
+            )
+
+        self.assertEqual(
+            self.execution.completed_steps,
+            1,
+        )
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
