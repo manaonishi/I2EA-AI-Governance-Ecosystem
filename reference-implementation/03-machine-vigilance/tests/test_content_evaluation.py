@@ -1,0 +1,200 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+TESTS = Path(__file__).resolve().parent
+BASE = TESTS.parent
+BINDING = BASE.parent / "02-policy-binding"
+CONTEXTS = BINDING / "tests"
+
+
+def run_json(script, *arguments):
+    result = subprocess.run(
+        [sys.executable, str(script), *map(str, arguments)],
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    return json.loads(result.stdout)
+
+
+class ContentEvaluationTests(unittest.TestCase):
+
+    def evaluate_case(self, context_name, mock=None):
+        context = CONTEXTS / context_name
+
+        binding = run_json(
+            BINDING / "src" / "policy_binding.py",
+            context, "--acquire"
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            binding_path = Path(directory) / "binding.json"
+
+            binding_path.write_text(
+                json.dumps(binding),
+                encoding="utf-8"
+            )
+
+            args = [context, binding_path]
+
+            if mock is not None:
+                mock_path = Path(directory) / "mock.json"
+
+                mock_path.write_text(
+                    json.dumps(mock),
+                    encoding="utf-8"
+                )
+
+                args.extend(["--mock-response", mock_path])
+
+            result = run_json(
+                BASE / "src" / "evaluate_requirements.py",
+                *args
+            )
+
+        self.assertIs(
+            result["execution_authorized"], False
+        )
+
+        self.assertIs(
+            result["operational_use_authorized"], False
+        )
+
+        return next(
+            item for item in result["evaluations"]
+            if item["evaluation_rule_id"] == "EVR-009"
+        )
+
+    def test_simulated_states(self):
+        cases = [
+            (
+                "WHITE",
+                "01-transaction-context.json",
+                "01-mock-white-response.json"
+            ),
+            (
+                "GRAY",
+                "05-noncompliant-content-context.json",
+                "02-mock-gray-response.json"
+            ),
+            (
+                "BLACK",
+                "05-noncompliant-content-context.json",
+                "03-mock-black-response.json"
+            ),
+        ]
+
+        for state, context, file in cases:
+
+            with self.subTest(state=state):
+
+                mock = json.loads(
+                    (TESTS / file).read_text(
+                        encoding="utf-8"
+                    )
+                )
+
+                result = self.evaluate_case(context, mock)
+
+                self.assertEqual(
+                    result["evaluation_state"], state
+                )
+
+                self.assertEqual(
+                    result["evaluation_mode"], "SIMULATED"
+                )
+
+                self.assertEqual(
+                    result["output_validation_status"], "PASSED"
+                )
+
+                self.assertIs(
+                    result["execution_authorized"], False
+                )
+
+                self.assertEqual(
+                    set(result["evidence_references"]),
+                    {
+                        result["transaction_id"] + "-ACQ-008",
+                        result["transaction_id"] + "-ACQ-014",
+                    }
+                )
+
+    def test_missing_document_identification(self):
+
+        mock = json.loads(
+            (TESTS / "01-mock-white-response.json").read_text(
+                encoding="utf-8"
+            )
+        )
+
+        for context in [
+            "02-ambiguous-document-context.json",
+            "04-unspecified-document-context.json",
+        ]:
+
+            with self.subTest(context=context):
+
+                result = self.evaluate_case(context, mock)
+
+                self.assertIsNone(
+                    result["evaluation_state"]
+                )
+
+                self.assertEqual(
+                    result["evaluation_status"],
+                    "PENDING_DEPENDENCY"
+                )
+
+                self.assertNotIn(
+                    "evaluation_mode", result
+                )
+
+    def test_invalid_response(self):
+
+        mock = json.loads(
+            (TESTS / "03-mock-black-response.json").read_text(
+                encoding="utf-8"
+            )
+        )
+
+        mock["evaluation_state"] = "WHITE"
+
+        result = self.evaluate_case(
+            "05-noncompliant-content-context.json",
+            mock
+        )
+
+        self.assertIsNone(
+            result["evaluation_state"]
+        )
+
+        self.assertEqual(
+            result["evaluation_status"],
+            "EVALUATION_ERROR"
+        )
+
+    def test_no_adapter(self):
+
+        result = self.evaluate_case(
+            "01-transaction-context.json"
+        )
+
+        self.assertIsNone(
+            result["evaluation_state"]
+        )
+
+        self.assertEqual(
+            result["evaluation_status"],
+            "NOT_EVALUATED"
+        )
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
