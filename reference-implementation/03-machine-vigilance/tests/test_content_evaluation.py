@@ -209,7 +209,7 @@ class ContentEvaluationTests(unittest.TestCase):
 
         cases = [
             (
-                "01-compliant-context.json",
+                "01-transaction-context.json",
                 "01-mock-white-response.json",
                 "WHITE"
             ),
