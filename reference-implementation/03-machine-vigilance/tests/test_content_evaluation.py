@@ -273,6 +273,82 @@ class ContentEvaluationTests(unittest.TestCase):
                         "SIMULATED"
                     )
     
+    def test_overall_evaluation_summary(self):
+
+        cases = [
+            (
+                "01-transaction-context.json",
+                "01-mock-white-response.json",
+                "WHITE"
+            ),
+            (
+                "05-noncompliant-content-context.json",
+                "01-mock-white-response.json",
+                "GRAY"
+            ),
+            (
+                "05-noncompliant-content-context.json",
+                "03-mock-black-response.json",
+                "BLACK"
+            ),
+        ]
+
+        for context_name, mock_name, expected in cases:
+
+            with self.subTest(
+                context=context_name,
+                mock=mock_name
+            ):
+
+                mock = json.loads(
+                    (TESTS / mock_name).read_text(
+                        encoding="utf-8"
+                    )
+                )
+
+                result = self.evaluate_case(
+                    context_name,
+                    mock,
+                    return_all=True
+                )
+
+                summary = result["evaluation_summary"]
+
+                self.assertEqual(
+                    summary["overall_evaluation_state"],
+                    expected
+                )
+
+                self.assertEqual(
+                    summary["evaluation_count"],
+                    len(result["evaluations"])
+                )
+
+                self.assertIs(
+                    summary["contains_simulated_evaluation"],
+                    True
+                )
+
+                self.assertIs(
+                    result["overall_evaluation_performed"],
+                    True
+                )
+
+                self.assertIs(
+                    result["execution_decision_performed"],
+                    False
+                )
+
+                self.assertIs(
+                    result["execution_authorized"],
+                    False
+                )
+
+                self.assertIs(
+                    result["operational_use_authorized"],
+                    False
+                )
+    
     def test_missing_document_identification(self):
 
         mock = json.loads(
