@@ -1,0 +1,33 @@
+{
+  "evaluation_state": "GRAY",
+  "identified_information_types": [
+    {
+      "information_type_id": "INF-001",
+      "content_locations": [
+        "Parts List"
+      ],
+      "rationale": "The document contains parts list information."
+    }
+  ],
+  "suspected_information_types": [
+    {
+      "information_type_id": "INF-002",
+      "content_locations": [
+        "Parts List!C2:C4"
+      ],
+      "rationale": "The unlabeled numerical values may represent manufacturing costs."
+    }
+  ],
+  "evidence_references": [
+    "E1",
+    "E2"
+  ],
+  "content_locations": [
+    "Parts List!C2:C4"
+  ],
+  "rationale": "The presence of prohibited information cannot be conclusively determined.",
+  "unresolved_conditions": [
+    "The meaning of the unlabeled numerical values must be verified."
+  ],
+  "human_verification_required": true
+}
