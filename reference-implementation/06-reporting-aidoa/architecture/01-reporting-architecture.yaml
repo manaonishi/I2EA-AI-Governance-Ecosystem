@@ -85,6 +85,30 @@ aidoa_mapping:
   component_id: III
   component_name: DSE-AIDOA Mapping
 
+  research_status:
+    maturity: EARLY_CONCEPTUAL_STAGE
+    classification_structure: PROVISIONAL
+    dictionary_finalized: false
+    mapping_rules_finalized: false
+    cross_industry_validation_completed: false
+    independent_validation_completed: false
+    dictionary_replacement_supported_by_design: true
+    dictionary_extension_supported_by_design: true
+
+  classification_axes:
+    - ACTIVITY
+    - RISK
+    - EVALUATION
+    - EXECUTION
+    - VIGILANCE
+
+  classification_separation:
+    risk_independent_of_realized_event: true
+    evaluation_state_independent_of_correctness: true
+    execution_disposition_independent_of_correctness: true
+    vigilance_event_requires_separate_assessment: true
+    reporting_obligation_requires_separate_assessment: true
+  
   dictionary_requirements:
     dictionary_identifier_required: true
     dictionary_version_required: true
@@ -308,6 +332,25 @@ development_feedback:
     - SIGNIFICANT_EVENTS
     - IDENTIFIED_TRENDS
 
+  potential_improvement_targets:
+    - AI_MODEL
+    - EVALUATION_METHOD
+    - EVALUATION_THRESHOLD
+    - POLICY
+    - AUTHORITY
+    - BUSINESS_PROCESS
+    - USER_TRAINING
+    - EXECUTION_CONTROL
+    - EVIDENCE_MANAGEMENT
+
+  interpretation_principles:
+    repeated_black_evaluations_may_indicate_policy_review: true
+    repeated_black_evaluations_imply_ai_failure: false
+    evaluation_frequency_alone_establishes_cause: false
+    evaluation_frequency_alone_justifies_policy_relaxation: false
+    improvement_candidates_require_human_review: true
+    improvement_candidates_constitute_change_authorization: false
+  
   automatic_policy_modification_permitted: false
   automatic_threshold_modification_permitted: false
   automatic_model_modification_permitted: false
@@ -340,12 +383,23 @@ operational_restrictions:
 
 implementation_status:
   reporting_architecture_definition: DRAFT
-  reporting_configuration: NOT_IMPLEMENTED
-  aidoa_sample_dictionary: NOT_IMPLEMENTED
-  dse_aidoa_mapping: NOT_IMPLEMENTED
-  periodic_reporting: NOT_IMPLEMENTED
-  expedited_reporting: NOT_IMPLEMENTED
+  reporting_configuration: PARTIALLY_IMPLEMENTED
+  aidoa_sample_dictionary: PROVISIONAL
+  aidoa_mapping_configuration: REFERENCE_IMPLEMENTATION
+  aidoa_configuration_validation: REFERENCE_IMPLEMENTATION
+  dse_aidoa_mapping: REFERENCE_IMPLEMENTATION
+  periodic_reporting: REFERENCE_IMPLEMENTATION
+  expedited_reporting: REFERENCE_IMPLEMENTATION
+  expedited_to_periodic_reporting: REFERENCE_IMPLEMENTATION
+  development_feedback_integration: REFERENCE_IMPLEMENTATION
   report_persistence: NOT_IMPLEMENTED
-  development_feedback_integration: NOT_IMPLEMENTED
   human_review_integration: NOT_IMPLEMENTED
   integrated_demonstration: NOT_IMPLEMENTED
+
+verification_status:
+  unit_test_modules: PROVIDED
+  reporting_integration_tests: PASSED
+  full_test_suite_verification: PENDING
+  substantive_classification_validation: PENDING
+  independent_validation_completed: false
+  operational_approval_completed: false
