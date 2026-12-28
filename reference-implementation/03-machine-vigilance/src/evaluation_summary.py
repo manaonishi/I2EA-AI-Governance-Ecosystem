@@ -23,14 +23,13 @@ def summarize_evaluations(evaluations):
             "evaluation_status":
                 evaluation.get("evaluation_status"),
 
-            "applicability":
-                evaluation.get("applicability"),
+            "applicability_state":
+                evaluation.get("applicability_state"),
         }
 
         state = reference["evaluation_state"]
         status = reference["evaluation_status"]
-        applicability = reference["applicability"]
-
+        applicability = reference["applicability_state"]
         if (
             applicability == "APPLICABLE"
             and status == "COMPLETED"
