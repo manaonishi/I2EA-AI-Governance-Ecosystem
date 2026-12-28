@@ -312,7 +312,7 @@ without replacing their assigned responsibilities.
 - [02. Policy Binding](../02-policy-binding/)
 - [04. Execution Boundary](../04-execution-boundary/)
 - [05. Data Model](../05-data-model/)
-- [06. AIDOA](../06-aidoa/)
+- [06. AIDOA](../06-reporting-aidoa/)
 - [99. Integrated Demo](../99-integrated-demo/)
 
 ## Development Status
