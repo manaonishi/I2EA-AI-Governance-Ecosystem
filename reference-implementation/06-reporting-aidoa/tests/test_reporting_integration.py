@@ -367,6 +367,94 @@ class ReportingIntegrationTests(unittest.TestCase):
             mapping, report, feedback
         )
 
+    def test_expedited_reporting_to_periodic_reporting(self):
+        transaction = self.transaction("unconfirmed_stop")
+
+        mapping = map_dse_transaction(transaction)
+        expedited = self.expedited_report(transaction)
+
+        start, end = self.reporting_period(transaction)
+
+        report_dates = [
+            datetime.fromisoformat(
+                value.replace("Z", "+00:00")
+            )
+            for value in (
+                end,
+                expedited["generated_at"],
+                expedited["event_detected_at"],
+            )
+        ]
+
+        end = (
+            max(report_dates) + timedelta(seconds=1)
+        ).isoformat()
+
+        periodic = build_periodic_report(
+            [transaction],
+            [mapping],
+            start,
+            end,
+            expedited_reports=[expedited],
+        )
+
+        summary = periodic["expedited_reporting_summary"]
+
+        self.assertEqual(summary["input_status"], "SUPPLIED")
+        self.assertEqual(summary["supplied_report_count"], 1)
+        self.assertEqual(summary["unique_event_count"], 1)
+
+        self.assertEqual(
+            summary["reportability_status_counts"],
+            {"REPORTABLE": 1},
+        )
+
+        event = summary["events"][0]
+
+        self.assertEqual(
+            event["event_id"],
+            expedited["event_id"],
+        )
+
+        self.assertEqual(
+            event["latest_report_id"],
+            expedited["report_id"],
+        )
+
+        self.assertEqual(
+            event["transaction_id"],
+            transaction["transaction_id"],
+        )
+
+        self.assertFalse(
+            summary["independent_report_coverage_verified"]
+        )
+
+        feedback = build_development_feedback(
+            periodic,
+            expedited_reports=[expedited],
+            thresholds={
+                "stop_disposition_count": 1,
+            },
+        )
+
+        event_candidates = [
+            candidate
+            for candidate in feedback["feedback_candidates"]
+            if candidate["trigger"] == "REPORTABLE_EVENT"
+        ]
+
+        self.assertEqual(len(event_candidates), 1)
+
+        self.assertEqual(
+            event_candidates[0]["event_id"],
+            expedited["event_id"],
+        )
+
+        self.assert_no_authorization(
+            mapping, expedited, periodic, feedback
+        )
+    
     def test_source_evidence_not_modified(self):
         transaction = self.transaction("unconfirmed_stop")
         original = deepcopy(transaction)
