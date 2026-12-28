@@ -1528,7 +1528,7 @@ def evaluate(context, binding, config_path, adapter=None):
         list(previous.values())
     )
 
-    return {
+    evaluation_result = {
         "transaction_id":
             context["transaction_id"],
 
@@ -1562,6 +1562,17 @@ def evaluate(context, binding, config_path, adapter=None):
         "operational_use_authorized":
             False,
     }
+    from decision import generate_decision
+
+    evaluation_result["decision"] = generate_decision(
+        evaluation_result
+    )
+
+    evaluation_result["execution_decision_performed"] = (
+        evaluation_result["decision"]["execution_decision_performed"]
+    )
+
+    return evaluation_result
 
 
 def main():
