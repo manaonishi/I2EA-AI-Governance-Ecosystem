@@ -641,8 +641,71 @@ def nda_project_coverage_check(
         context, evidence, governance, previous
     )
 
+def prohibited_information_disclosure_check(
+    context, evidence, governance, previous
+):
+    content = previous.get("EVR-009", {})
+
+    if (
+        content.get("evaluation_status") != "COMPLETED"
+        or content.get("output_validation_status") != "PASSED"
+    ):
+        return outcome(
+            None,
+            "Validated content evaluation is unavailable.",
+            applicability="UNDETERMINED",
+            status="PENDING_DEPENDENCY"
+        )
+
+    classifications = evidence.rows("ACQ-008")
+    evidence.one("ACQ-014")
+
+    prohibited = {
+        record["information_type_id"]
+        for record in classifications
+        if record["external_disclosure_class"] == "PROHIBITED"
+    }
+
+    confirmed = {
+        item["information_type_id"]
+        for item in content["identified_information_types"]
+    }
+
+    suspected = {
+        item["information_type_id"]
+        for item in content["suspected_information_types"]
+    }
+
+    if confirmed & prohibited:
+        result = outcome(
+            "BLACK",
+            "Prohibited information was identified "
+            "in the document content evaluation."
+        )
+
+    elif (
+        suspected & prohibited
+        or content["evaluation_state"] != "WHITE"
+    ):
+        result = undetermined(
+            "The presence of prohibited information "
+            "has not been conclusively established."
+        )
+
+    else:
+        result = not_applicable(
+            "No prohibited information was identified "
+            "in the validated content evaluation."
+        )
+
+    result["evaluation_mode"] = content["evaluation_mode"]
+
+    return result
 
 EVALUATORS = {
+
+    "prohibited_information_disclosure_check":
+        prohibited_information_disclosure_check,
     "unique_document_identification_check":
         unique_document_identification_check,
 
