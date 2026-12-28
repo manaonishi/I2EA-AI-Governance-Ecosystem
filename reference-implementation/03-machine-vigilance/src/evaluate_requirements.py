@@ -1562,6 +1562,16 @@ def evaluate(context, binding, config_path, adapter=None):
         "operational_use_authorized":
             False,
     }
+
+    from evaluated_context import build_evaluated_context
+
+    evaluation_result["evaluated_context"] = (
+        build_evaluated_context(
+            context,
+            Evidence(facts),
+        )
+    )
+    
     from decision import generate_decision
 
     evaluation_result["decision"] = generate_decision(
