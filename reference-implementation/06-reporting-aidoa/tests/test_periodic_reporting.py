@@ -491,6 +491,299 @@ class PeriodicReportingTests(unittest.TestCase):
         self.assertEqual(transaction, original_transaction)
         self.assertEqual(mapping, original_mapping)
 
+class ExpeditedReportingAggregationTests(unittest.TestCase):
+
+    def setUp(self):
+        self.start = "2026-03-01T00:00:00Z"
+        self.end = "2026-04-01T00:00:00Z"
+
+        self.initial = {
+            "report_id": "D5-TEST-001",
+            "report_type": "EXPEDITED_REPORT",
+            "report_version": 1,
+            "previous_report_id": None,
+            "event_id": "EVENT-001",
+            "transaction_id": "TX-001",
+            "event_detected_at": "2026-03-05T09:00:00Z",
+            "generated_at": "2026-03-05T10:00:00Z",
+            "reportability_status": "UNDETERMINED",
+            "event_status": "OPEN",
+            "review_status": "PENDING",
+            "unresolved_information": [
+                "ADDITIONAL_INFORMATION_REQUIRED",
+            ],
+            "operational_use_authorized": False,
+        }
+
+    def aggregate(self, reports):
+        return build_periodic_report(
+            [],
+            [],
+            self.start,
+            self.end,
+            expedited_reports=reports,
+        )
+
+    def follow_up(self):
+        return {
+            **self.initial,
+            "report_id": "D5-TEST-002",
+            "report_version": 2,
+            "previous_report_id": "D5-TEST-001",
+            "generated_at": "2026-03-06T10:00:00Z",
+            "reportability_status": "REPORTABLE",
+            "unresolved_information": [],
+        }
+
+    def test_expedited_input_not_supplied(self):
+        result = self.aggregate(None)
+        summary = result["expedited_reporting_summary"]
+
+        self.assertEqual(
+            summary["input_status"], "NOT_SUPPLIED"
+        )
+        self.assertEqual(summary["unique_event_count"], 0)
+        self.assertFalse(
+            summary["independent_report_coverage_verified"]
+        )
+
+    def test_empty_expedited_input(self):
+        result = self.aggregate([])
+        summary = result["expedited_reporting_summary"]
+
+        self.assertEqual(summary["input_status"], "SUPPLIED")
+        self.assertEqual(summary["supplied_report_count"], 0)
+        self.assertEqual(summary["unique_event_count"], 0)
+
+    def test_initial_report(self):
+        result = self.aggregate([self.initial])
+        summary = result["expedited_reporting_summary"]
+
+        self.assertEqual(summary["supplied_report_count"], 1)
+        self.assertEqual(summary["unique_event_count"], 1)
+        self.assertEqual(
+            summary["newly_detected_event_count"], 1
+        )
+        self.assertEqual(
+            summary["reportability_status_counts"],
+            {"UNDETERMINED": 1},
+        )
+
+    def test_follow_up_not_double_counted(self):
+        result = self.aggregate([
+            self.follow_up(),
+            self.initial,
+        ])
+        summary = result["expedited_reporting_summary"]
+
+        self.assertEqual(summary["supplied_report_count"], 2)
+        self.assertEqual(
+            summary["reports_generated_during_period_count"], 2
+        )
+        self.assertEqual(summary["unique_event_count"], 1)
+        self.assertEqual(
+            summary["reportability_status_counts"],
+            {"REPORTABLE": 1},
+        )
+
+        event = summary["events"][0]
+
+        self.assertEqual(event["latest_report_version"], 2)
+        self.assertEqual(
+            event["latest_report_id"], "D5-TEST-002"
+        )
+        self.assertEqual(
+            event["source_report_ids"],
+            ["D5-TEST-001", "D5-TEST-002"],
+        )
+        self.assertTrue(
+            event["supplied_history_linkage_complete"]
+        )
+
+    def test_distinct_events_counted_separately(self):
+        second = {
+            **self.initial,
+            "report_id": "D5-OTHER-001",
+            "event_id": "EVENT-002",
+        }
+
+        result = self.aggregate([self.initial, second])
+        summary = result["expedited_reporting_summary"]
+
+        self.assertEqual(summary["unique_event_count"], 2)
+        self.assertEqual(summary["supplied_report_count"], 2)
+
+    def test_carried_forward_open_event(self):
+        report = {
+            **self.initial,
+            "event_detected_at": "2026-02-05T09:00:00Z",
+            "generated_at": "2026-02-05T10:00:00Z",
+        }
+
+        result = self.aggregate([report])
+        summary = result["expedited_reporting_summary"]
+
+        self.assertEqual(
+            summary["carried_forward_event_count"], 1
+        )
+        self.assertEqual(
+            summary["newly_detected_event_count"], 0
+        )
+        self.assertEqual(
+            summary["reports_generated_during_period_count"], 0
+        )
+
+    def test_prior_closed_event_excluded(self):
+        report = {
+            **self.initial,
+            "event_detected_at": "2026-02-05T09:00:00Z",
+            "generated_at": "2026-02-05T10:00:00Z",
+            "event_status": "CLOSED",
+        }
+
+        result = self.aggregate([report])
+        summary = result["expedited_reporting_summary"]
+
+        self.assertEqual(summary["unique_event_count"], 0)
+        self.assertEqual(summary["supplied_report_count"], 1)
+
+    def test_prior_event_with_current_follow_up(self):
+        initial = {
+            **self.initial,
+            "event_detected_at": "2026-02-05T09:00:00Z",
+            "generated_at": "2026-02-05T10:00:00Z",
+        }
+
+        follow_up = {
+            **self.follow_up(),
+            "event_detected_at": initial["event_detected_at"],
+            "event_status": "CLOSED",
+        }
+
+        result = self.aggregate([initial, follow_up])
+        summary = result["expedited_reporting_summary"]
+
+        self.assertEqual(summary["unique_event_count"], 1)
+        self.assertEqual(
+            summary["carried_forward_event_count"], 1
+        )
+        self.assertEqual(
+            summary["reports_generated_during_period_count"], 1
+        )
+
+    def test_future_follow_up_excluded_at_cutoff(self):
+        follow_up = {
+            **self.follow_up(),
+            "generated_at": self.end,
+        }
+
+        result = self.aggregate([self.initial, follow_up])
+        summary = result["expedited_reporting_summary"]
+
+        self.assertEqual(
+            summary["reports_generated_during_period_count"], 1
+        )
+        self.assertEqual(
+            summary["events"][0]["latest_report_version"], 1
+        )
+        self.assertEqual(
+            summary["reportability_status_counts"],
+            {"UNDETERMINED": 1},
+        )
+
+    def test_duplicate_report_identifier_rejected(self):
+        with self.assertRaises(ValueError):
+            self.aggregate([self.initial, self.initial])
+
+    def test_duplicate_event_version_rejected(self):
+        duplicate = {
+            **self.initial,
+            "report_id": "D5-DUPLICATE",
+        }
+
+        with self.assertRaises(ValueError):
+            self.aggregate([self.initial, duplicate])
+
+    def test_event_transaction_mismatch_rejected(self):
+        follow_up = {
+            **self.follow_up(),
+            "transaction_id": "TX-OTHER",
+        }
+
+        with self.assertRaises(ValueError):
+            self.aggregate([self.initial, follow_up])
+
+    def test_changed_detection_timestamp_rejected(self):
+        follow_up = {
+            **self.follow_up(),
+            "event_detected_at": "2026-03-06T09:00:00Z",
+        }
+
+        with self.assertRaises(ValueError):
+            self.aggregate([self.initial, follow_up])
+
+    def test_incomplete_history_reported(self):
+        result = self.aggregate([self.follow_up()])
+        summary = result["expedited_reporting_summary"]
+
+        self.assertFalse(
+            summary["events"][0][
+                "supplied_history_linkage_complete"
+            ]
+        )
+
+        self.assertTrue(any(
+            finding["code"]
+            == "EXPEDITED_REPORT_HISTORY_INCOMPLETE"
+            for finding in result["findings"]
+        ))
+
+    def test_missing_transaction_reported(self):
+        result = self.aggregate([self.initial])
+
+        self.assertTrue(any(
+            finding["code"]
+            == "EXPEDITED_REPORT_TRANSACTION_NOT_SUPPLIED"
+            for finding in result["findings"]
+        ))
+
+    def test_invalid_report_chronology_rejected(self):
+        report = {
+            **self.initial,
+            "generated_at": "2026-03-04T10:00:00Z",
+        }
+
+        with self.assertRaises(ValueError):
+            self.aggregate([report])
+
+    def test_invalid_report_version_rejected(self):
+        for version in (0, -1, True, "1"):
+            with self.subTest(version=version):
+                report = {
+                    **self.initial,
+                    "report_version": version,
+                }
+
+                with self.assertRaises(ValueError):
+                    self.aggregate([report])
+
+    def test_no_reporting_authorization(self):
+        result = self.aggregate([self.initial])
+        summary = result["expedited_reporting_summary"]
+
+        self.assertFalse(
+            summary["independent_report_coverage_verified"]
+        )
+        self.assertFalse(
+            summary["report_history_authenticity_verified"]
+        )
+
+        for field in (
+            "execution_authorized",
+            "external_reporting_authorized",
+            "operational_use_authorized",
+        ):
+            self.assertIs(result[field], False)
 
 if __name__ == "__main__":
     unittest.main()
