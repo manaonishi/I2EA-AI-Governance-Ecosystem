@@ -356,5 +356,149 @@ class ExecutionBoundaryTests(unittest.TestCase):
 
         self.evaluate("DENY")
 
+    def test_execution_context_matches(self):
+
+        result = self.evaluate("ALLOW")
+
+        verification = result["boundary_checks"][
+            "execution_context_verification"
+        ]
+
+        self.assertEqual(
+            verification["verification_status"],
+            "VERIFIED",
+        )
+
+        self.assertEqual(
+            len(verification["field_results"]),
+            15,
+        )
+
+        self.assertTrue(
+            all(
+                item["status"] == "PASS"
+                for item in verification["field_results"]
+            )
+        )
+
+    def test_execution_context_mismatch(self):
+
+        replacements = {
+            "transaction_id": "TX-OTHER",
+            "employee_id": "EMP-OTHER",
+            "ai_system_id": "AI-002",
+            "model_id": "MDL-002",
+            "model_version": "2.0",
+            "device_id": "DEV-002",
+            "activity": "EDIT_DOCUMENT",
+            "project_id": "PRJ-OTHER",
+            "folder_id": "FLD-001",
+            "document_id": "DOC-001",
+            "document_version": "2.0",
+            "artifact_sha256": "b" * 64,
+            "business_partner_id": "BP-OTHER",
+            "contact_id": "CT-OTHER",
+            "recipient_email": "other@example.com",
+        }
+
+        for field, replacement in replacements.items():
+
+            with self.subTest(field=field):
+
+                original = self.execution_context[field]
+
+                self.execution_context[field] = replacement
+
+                try:
+
+                    result = self.evaluate("DENY")
+
+                    verification = result["boundary_checks"][
+                        "execution_context_verification"
+                    ]
+
+                    self.assertEqual(
+                        verification["verification_status"],
+                        "FAILED",
+                    )
+
+                    self.assertNotIn(
+                        "technical_conditions",
+                        result["boundary_checks"],
+                    )
+
+                    failed_fields = [
+                        item["field"]
+                        for item in verification["field_results"]
+                        if item["status"] == "FAIL"
+                    ]
+
+                    self.assertEqual(
+                        failed_fields,
+                        [field],
+                    )
+
+                finally:
+                    self.execution_context[field] = original
+
+    def test_missing_evaluated_context(self):
+
+        del self.evaluation_result["evaluated_context"]
+
+        self.evaluate("HOLD")
+
+    def test_missing_execution_context_fields(self):
+
+        for field in tuple(self.execution_context):
+
+            with self.subTest(field=field):
+
+                original = self.execution_context.pop(field)
+
+                try:
+                    self.evaluate("HOLD")
+
+                finally:
+                    self.execution_context[field] = original
+
+    def test_invalid_artifact_hash(self):
+
+        self.execution_context["artifact_sha256"] = (
+            "invalid-hash"
+        )
+
+        self.evaluate("HOLD")
+
+    def test_evaluated_context_transaction_mismatch(self):
+
+        self.evaluation_result["evaluated_context"][
+            "transaction_id"
+        ] = "TX-OTHER"
+
+        self.evaluate("DENY")
+
+    def test_missing_evaluated_context_fields(self):
+
+        evaluated = self.evaluation_result["evaluated_context"]
+
+        for field in tuple(evaluated):
+
+            with self.subTest(field=field):
+
+                original = evaluated.pop(field)
+
+                try:
+
+                    expected = (
+                        "DENY"
+                        if field == "transaction_id"
+                        else "HOLD"
+                    )
+
+                    self.evaluate(expected)
+
+                finally:
+                    evaluated[field] = original
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
