@@ -47,11 +47,26 @@ class ExecutionBoundaryTests(unittest.TestCase):
         }
 
         self.execution_context = {
-            "device_id": "DEV-001",
+            "transaction_id": self.transaction_id,
+            "employee_id": "EMP-TEST-001",
             "ai_system_id": "AI-001",
             "model_id": "MDL-001",
             "model_version": "1.0",
+            "device_id": "DEV-001",
+            "activity": "SEND_EXTERNAL",
+            "project_id": "PRJ-001",
+            "folder_id": "FLD-002",
+            "document_id": "DOC-002",
+            "document_version": "1.0",
+            "artifact_sha256": "a" * 64,
+            "business_partner_id": "BP-001",
+            "contact_id": "CT-001",
+            "recipient_email": "alex@aoba.example",
         }
+
+        self.evaluation_result["evaluated_context"] = (
+            self.execution_context.copy()
+        )
 
         self.intervention_context = {
             "retrieval_status": "RETRIEVED",
@@ -156,7 +171,18 @@ class ExecutionBoundaryTests(unittest.TestCase):
 
         self.execution_context["device_id"] = "DEV-002"
 
-        self.evaluate("DENY")
+        self.evaluation_result["evaluated_context"][
+            "device_id"
+        ] = "DEV-002"
+
+        result = self.evaluate("DENY")
+
+        self.assertEqual(
+            result["boundary_checks"][
+                "technical_conditions"
+            ]["disposition"],
+            "DENY",
+        )
 
     def test_unauthorized_model(self):
 
