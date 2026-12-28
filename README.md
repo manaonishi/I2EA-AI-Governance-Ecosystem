@@ -52,8 +52,8 @@ and operational scenarios.
 | [03. Machine Vigilance](reference-implementation/03-machine-vigilance/) | Evaluation and operational monitoring |
 | [04. Execution Boundary](reference-implementation/04-execution-boundary/) | Authorization and execution control |
 | [05. Data Model](reference-implementation/05-data-model/) | Information exchange, traceability, and Decision-State Evidence (DSE) |
-| [06. Integrated Demo](reference-implementation/06-integrated-demo/) | Governance configuration and runtime governance |
-
+| [06. Reporting and AIDOA](reference-implementation/06-reporting-aidoa/) | Classification, periodic reporting, expedited reporting, and development feedback |
+| [99. Integrated Demo](reference-implementation/99-integrated-demo/) | End-to-end demonstration of governed AI execution |
 The reference implementation is under development.
 
 Selected code, data structures, and sample dictionaries
