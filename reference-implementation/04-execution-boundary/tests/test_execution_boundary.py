@@ -230,6 +230,105 @@ class ExecutionBoundaryTests(unittest.TestCase):
             "ACTIVE_STOP",
         )
 
+    def test_invalid_configuration(self):
+
+        self.configuration = None
+
+        self.evaluate("DENY")
+
+    def test_ai_based_control_prohibited(self):
+
+        self.configuration["execution_control"][
+            "ai_based_evaluation_permitted"
+        ] = True
+
+        self.evaluate("DENY")
+
+    def test_policy_interpretation_prohibited(self):
+
+        self.configuration["execution_control"][
+            "policy_interpretation_permitted"
+        ] = True
+
+        self.evaluate("DENY")
+
+    def test_upstream_decision_modification_prohibited(self):
+
+        self.configuration["execution_control"][
+            "upstream_decision_modification_permitted"
+        ] = True
+
+        self.evaluate("DENY")
+
+    def test_missing_mandatory_technical_condition(self):
+
+        self.configuration["technical_boundary"][
+            "conditions"
+        ] = [
+            condition
+            for condition in self.configuration[
+                "technical_boundary"
+            ]["conditions"]
+            if condition["condition_type"]
+            != "AUTHORIZED_DEVICE"
+        ]
+
+        self.evaluate("DENY")
+
+    def test_disabled_mandatory_technical_condition(self):
+
+        for condition in self.configuration[
+            "technical_boundary"
+        ]["conditions"]:
+
+            if condition["condition_type"] == "AUTHORIZED_AI_MODEL":
+                condition["required"] = False
+
+        self.evaluate("DENY")
+
+    def test_duplicate_condition_id(self):
+
+        conditions = self.configuration[
+            "technical_boundary"
+        ]["conditions"]
+
+        conditions[1]["condition_id"] = (
+            conditions[0]["condition_id"]
+        )
+
+        self.evaluate("DENY")
+
+    def test_disabled_direct_intervention(self):
+
+        self.configuration["direct_intervention"][
+            "enabled"
+        ] = False
+
+        self.evaluate("DENY")
+
+    def test_disabled_evidence_recording(self):
+
+        self.configuration["evidence_recording"][
+            "required"
+        ] = False
+
+        self.evaluate("DENY")
+
+    def test_operational_use_prohibited(self):
+
+        self.configuration["implementation_scope"][
+            "operational_use_authorized"
+        ] = True
+
+        self.evaluate("DENY")
+
+    def test_invalid_additional_condition_configuration(self):
+
+        self.configuration["final_human_approval"][
+            "required"
+        ] = "false"
+
+        self.evaluate("DENY")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
