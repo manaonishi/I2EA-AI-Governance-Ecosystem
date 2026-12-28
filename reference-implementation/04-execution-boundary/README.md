@@ -438,7 +438,7 @@ However, such information exchange does not transfer their substantive responsib
 - [02. Policy Binding](../02-policy-binding/)
 - [03. Machine Vigilance](../03-machine-vigilance/)
 - [05. Data Model](../05-data-model/)
-- [06. AIDOA](../06-aidoa/)
+- [06. AIDOA](../06-reporting-aidoa/)
 - [99. Integrated Demo](../99-integrated-demo/)
 
 ---
