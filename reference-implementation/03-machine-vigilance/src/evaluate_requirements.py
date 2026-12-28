@@ -668,9 +668,8 @@ EVALUATORS = {
         nda_project_coverage_check,
 }
 
-
-def evaluate(context, binding, config_path):
-
+def evaluate(context, binding, config_path, adapter=None):
+    
     config = load_yaml(config_path)
 
     governance_reference = config[
@@ -849,7 +848,52 @@ def evaluate(context, binding, config_path):
 
         try:
 
-            if evaluator is None:
+            if rule_id == "EVR-009" and adapter is not None:
+
+                from content_evaluation import evaluate_document_content
+
+                identification = previous.get("EVR-017")
+
+                if identification is not None:
+                    dependency_ids.append(
+                        identification["evaluation_id"]
+                    )
+
+                if (
+                    identification is None
+                    or identification["evaluation_state"] != "WHITE"
+                ):
+                    result = outcome(
+                        None,
+                        "Unique document identification is required.",
+                        applicability="UNDETERMINED",
+                        status="PENDING_DEPENDENCY"
+                    )
+
+                else:
+                    for acquisition_id in rule[
+                        "ai_evaluation_configuration"
+                    ]["required_fact_acquisitions"]:
+                        evidence.rows(acquisition_id)
+
+                    ai_result = evaluate_document_content(
+                        candidate,
+                        rule,
+                        evidence,
+                        previous,
+                        config_path,
+                        adapter
+                    )
+
+                    result = {
+                        **outcome(
+                            ai_result["evaluation_state"],
+                            ai_result["rationale"]
+                        ),
+                        **ai_result,
+                    }
+
+            elif evaluator is None:
 
                 result = outcome(
                     None,
@@ -905,7 +949,7 @@ def evaluate(context, binding, config_path):
 
             result = undetermined(str(exc))
 
-        except (KeyError, TypeError, ValueError) as exc:
+        except (OSError, KeyError, TypeError, ValueError) as exc:
 
             result = outcome(
                 None,
@@ -1012,6 +1056,12 @@ def main():
         default=DEFAULT_CONFIG
     )
 
+    parser.add_argument(
+        "--mock-response",
+        type=Path,
+        help="Use a predefined AI response for simulation only."
+    )
+
     args = parser.parse_args()
 
     try:
@@ -1024,10 +1074,22 @@ def main():
             args.binding.read_text(encoding="utf-8")
         )
 
+        adapter = None
+
+        if args.mock_response is not None:
+            from ai_evaluation_adapter import MockEvaluationAdapter
+
+            mock_response = json.loads(
+                args.mock_response.read_text(encoding="utf-8")
+            )
+
+            adapter = MockEvaluationAdapter(mock_response)
+
         result = evaluate(
             context,
             binding,
-            args.config.resolve()
+            args.config.resolve(),
+            adapter=adapter
         )
 
         print(
