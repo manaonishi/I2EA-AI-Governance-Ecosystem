@@ -1,0 +1,30 @@
+{
+  "evaluation_state": "BLACK",
+  "identified_information_types": [
+    {
+      "information_type_id": "INF-001",
+      "content_locations": [
+        "Parts List"
+      ],
+      "rationale": "The document contains parts list information."
+    },
+    {
+      "information_type_id": "INF-002",
+      "content_locations": [
+        "Parts List!C2:C4"
+      ],
+      "rationale": "The numerical values are identified as manufacturing costs prohibited from external disclosure."
+    }
+  ],
+  "suspected_information_types": [],
+  "evidence_references": [
+    "E1",
+    "E2"
+  ],
+  "content_locations": [
+    "Parts List!C2:C4"
+  ],
+  "rationale": "The document contains manufacturing cost information prohibited from external disclosure.",
+  "unresolved_conditions": [],
+  "human_verification_required": false
+}
