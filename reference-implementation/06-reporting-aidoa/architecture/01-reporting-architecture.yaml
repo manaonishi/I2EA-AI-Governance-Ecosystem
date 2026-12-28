@@ -1,0 +1,351 @@
+architecture_id: RPT-ARCH-001
+version: "1.0"
+status: DRAFT
+
+architecture_name: Reporting and AIDOA Architecture
+
+implementation_scope:
+  environment: REFERENCE_IMPLEMENTATION
+  scenario: PROJECT_SAKURA
+  execution_mode: SIMULATED
+  operational_use_authorized: false
+  external_reporting_authorized: false
+
+purpose:
+  - ORGANIZATIONAL_AI_VIGILANCE
+  - EVALUATION_RESULT_AGGREGATION
+  - TRANSACTION_RECONCILIATION
+  - UNRESOLVED_EVENT_MONITORING
+  - SIGNIFICANT_EVENT_IDENTIFICATION
+  - PERIODIC_REPORTING
+  - EXPEDITED_REPORTING
+  - AIDOA_CLASSIFICATION
+  - DEVELOPMENT_FEEDBACK_SUPPORT
+  - ACCOUNTABILITY
+
+upstream_components:
+  - component_id: D-1
+    component_name: Machine Vigilance
+
+  - component_id: D-2
+    component_name: Human Vigilance
+
+  - component_id: I
+    component_name: Decision-State Evidence
+
+  - component_id: II
+    component_name: Execution Boundary
+
+evidence_input:
+  primary_evidence_source: DSE
+  data_model_id: DSE-DM-001
+  data_model_version: "1.0"
+
+  required_traceability:
+    - TRANSACTION_IDENTIFIER
+    - EVIDENCE_RECORD_IDENTIFIER
+    - SOURCE_REFERENCE
+    - POLICY_VERSION
+    - EVALUATION_CONFIGURATION_VERSION
+    - APPLICABLE_MODEL_VERSION
+    - EXECUTION_CONFIGURATION_VERSION
+    - RECORD_TIMESTAMP
+
+  evidence_assurance_dimensions:
+    - REFERENCE_INTEGRITY
+    - EVIDENCE_COMPLETENESS
+    - EVIDENCE_COVERAGE
+    - PERSISTENCE_INTEGRITY
+
+  preservation_requirements:
+    preserve_original_evidence: true
+    preserve_original_evaluation_results: true
+    preserve_assessment_history: true
+    preserve_unresolved_evidence_gaps: true
+    silent_evidence_modification_permitted: false
+    fabricated_evidence_permitted: false
+
+  evidence_assurance_handling:
+    preserve_assurance_results_separately: true
+    incomplete_evidence_exclusion_permitted: false
+    undetermined_evidence_exclusion_permitted: false
+    disclose_reporting_limitations: true
+    missing_transaction_recording_required: true
+
+state_separation:
+  evaluation_state_independent_of_decision: true
+  decision_independent_of_execution_disposition: true
+  execution_disposition_independent_of_execution_status: true
+  execution_status_independent_of_outcome: true
+  event_significance_independent_of_evaluation_state: true
+  reporting_status_independent_of_execution_status: true
+  evidence_completeness_independent_of_transaction_status: true
+
+aidoa_mapping:
+  component_id: III
+  component_name: DSE-AIDOA Mapping
+
+  dictionary_requirements:
+    dictionary_identifier_required: true
+    dictionary_version_required: true
+    code_identifier_required: true
+    code_definition_required: true
+    applicable_classification_criteria_required: true
+
+  mapping_requirements:
+    transaction_identifier_required: true
+    evidence_record_references_required: true
+    mapping_identifier_required: true
+    mapping_timestamp_required: true
+    dictionary_version_required: true
+    mapping_method_required: true
+    mapping_rationale_required: true
+
+  cardinality:
+    transaction_to_codes: ZERO_OR_MORE
+    code_to_transactions: ZERO_OR_MORE
+    mapping_to_evidence_records: ONE_OR_MORE
+
+  mapping_statuses:
+    - MAPPED
+    - UNMAPPED
+    - UNDETERMINED
+
+  classification_principles:
+    multiple_codes_per_transaction_permitted: true
+    multiple_evidence_references_per_mapping_permitted: true
+    preserve_original_evidence: true
+    preserve_mapping_history: true
+    preserve_dictionary_version_history: true
+    forced_classification_permitted: false
+    fabricated_classification_permitted: false
+    silent_reclassification_permitted: false
+    classification_constitutes_execution_authorization: false
+
+reporting_components:
+
+  - component_id: D-4
+    component_name: Periodic Reporting
+
+    purpose:
+      - AGGREGATE_EVALUATION_RESULTS
+      - AGGREGATE_EXECUTION_RESULTS
+      - MONITOR_UNRESOLVED_TRANSACTIONS
+      - IDENTIFY_RECURRENT_EVENTS
+      - MONITOR_EVIDENCE_DEFICIENCIES
+      - SUPPORT_TREND_ANALYSIS
+      - SUPPORT_DEVELOPMENT_FEEDBACK
+
+    reporting_scope:
+      include_white_evaluations: true
+      include_gray_evaluations: true
+      include_black_evaluations: true
+      include_unresolved_evaluations: true
+      include_not_applicable_evaluations: true
+      include_evaluation_errors: true
+
+      include_completed_transactions: true
+      include_held_transactions: true
+      include_denied_transactions: true
+      include_interrupted_transactions: true
+      include_failed_transactions: true
+      include_cancelled_transactions: true
+      include_unresolved_transactions: true
+      include_transactions_without_execution: true
+
+    reporting_period:
+      start_timestamp_required: true
+      end_timestamp_required: true
+      reporting_timezone_required: true
+      reporting_cutoff_required: true
+      reporting_period_configuration_required: true
+
+    aggregation_dimensions:
+      - EVALUATION_STATE
+      - EVALUATION_STATUS
+      - DECISION
+      - EXECUTION_DISPOSITION
+      - EXECUTION_STATUS
+      - OUTCOME
+      - TRANSACTION_STATUS
+      - AIDOA_CODE
+      - EVIDENCE_COMPLETENESS
+      - EVIDENCE_COVERAGE
+      - PERSISTENCE_INTEGRITY
+
+    denominator_requirements:
+      denominator_definition_required: true
+      denominator_scope_required: true
+      denominator_unit_required: true
+      numerator_definition_required: true
+      reporting_period_required: true
+      unavailable_denominator_recording_required: true
+      unsupported_rate_calculation_permitted: false
+
+    counting_principles:
+      distinguish_transaction_counts_from_evaluation_counts: true
+      distinguish_transaction_counts_from_aidoa_mapping_counts: true
+      distinguish_event_counts_from_report_counts: true
+      distinguish_transaction_counts_from_usage_exposure: true
+      multiple_classification_double_counting_control_required: true
+      missing_data_recording_required: true
+
+    transaction_reconciliation:
+      balance_definition: RECEIVED_EQUALS_CLOSED_PLUS_OPEN
+      independent_intake_register_required: true
+      transaction_identifier_reconciliation_required: true
+      duplicate_transaction_detection_required: true
+      missing_transaction_detection_required: true
+      unmatched_transaction_detection_required: true
+
+      reporting_period_handling:
+        distinguish_opening_open_transactions: true
+        distinguish_newly_received_transactions: true
+        distinguish_closed_transactions_during_period: true
+        distinguish_closing_open_transactions: true
+
+      period_balance_definition: >
+        OPENING_OPEN_PLUS_NEWLY_RECEIVED_EQUALS
+        CLOSED_DURING_PERIOD_PLUS_CLOSING_OPEN
+
+    reporting_output:
+      report_identifier_required: true
+      reporting_period_required: true
+      generation_timestamp_required: true
+      reporting_configuration_version_required: true
+      evidence_scope_required: true
+      evidence_references_required: true
+      evidence_assurance_summary_required: true
+      unresolved_transaction_summary_required: true
+      reporting_limitations_required: true
+      independent_review_required_for_operational_use: true
+
+  - component_id: D-5
+    component_name: Expedited Reporting
+
+    purpose:
+      - IDENTIFY_SIGNIFICANT_EVENTS
+      - SUPPORT_TIMELY_HUMAN_REVIEW
+      - SUPPORT_TIMELY_ESCALATION
+      - PRESERVE_SIGNIFICANT_EVENT_HISTORY
+      - SUPPORT_REQUIRED_EXTERNAL_REPORTING
+
+    candidate_event_sources:
+      - MACHINE_VIGILANCE
+      - HUMAN_VIGILANCE
+      - EXECUTION_BOUNDARY
+      - DSE_VALIDATION
+      - EXTERNAL_EVENT_INFORMATION
+
+    significance_assessment:
+      applicable_reporting_criteria_required: true
+      reporting_criteria_version_required: true
+      significance_assessment_required: true
+      evidence_references_required: true
+      assessment_rationale_required: true
+
+      evaluation_state_alone_sufficient: false
+      aidoa_code_alone_sufficient: false
+      execution_failure_alone_sufficient: false
+
+      assessment_statuses:
+        - REPORTABLE
+        - NOT_REPORTABLE
+        - UNDETERMINED
+
+      undetermined_significance_requires_review: true
+      independent_human_review_supported: true
+
+    reporting_requirements:
+      event_identifier_required: true
+      transaction_identifier_required: true
+      event_detection_timestamp_required: true
+      significance_assessment_timestamp_required: true
+      reporting_configuration_version_required: true
+      applicable_reporting_deadline_required: true
+      responsible_authority_required: true
+      evidence_references_required: true
+      unresolved_information_recording_required: true
+
+    reporting_lifecycle:
+      preserve_initial_event_information: true
+      preserve_follow_up_information: true
+      preserve_significance_assessment_history: true
+      preserve_reporting_history: true
+      preserve_report_version_history: true
+      silent_event_closure_permitted: false
+      silent_report_overwrite_permitted: false
+
+    escalation:
+      unresolved_significance_review_required: true
+      escalation_authority_required: true
+      escalation_configuration_required: true
+      automatic_external_submission_permitted: false
+
+    execution_control_separation:
+      expedited_reporting_constitutes_stop_authorization: false
+      expedited_reporting_constitutes_execution_authorization: false
+      emergency_execution_control_component: EXECUTION_BOUNDARY
+
+relationship_between_reporting_components:
+  expedited_events_included_in_periodic_reporting: true
+  periodic_reporting_replaces_expedited_reporting: false
+  expedited_reporting_replaces_periodic_reporting: false
+  preserve_shared_event_identifiers: true
+  prevent_duplicate_event_counting: true
+
+development_feedback:
+  destination_component_id: D-3
+  destination_component_name: Development Feedback
+
+  supported_information:
+    - RECURRENT_EVALUATION_EVENTS
+    - REPEATED_GRAY_EVALUATIONS
+    - REPEATED_BLACK_EVALUATIONS
+    - EVALUATION_ERRORS
+    - EXECUTION_CONTROL_FAILURES
+    - EVIDENCE_DEFICIENCIES
+    - SIGNIFICANT_EVENTS
+    - IDENTIFIED_TRENDS
+
+  automatic_policy_modification_permitted: false
+  automatic_threshold_modification_permitted: false
+  automatic_model_modification_permitted: false
+  controlled_change_management_required: true
+
+configuration_requirements:
+  separate_reporting_configuration_required: true
+  separate_aidoa_dictionary_required: true
+  separate_mapping_configuration_required: true
+  separate_significance_criteria_required: true
+  configuration_version_traceability_required: true
+  independent_validation_required_for_operational_use: true
+  configuration_approval_required_for_operational_use: true
+
+report_preservation:
+  preserve_source_evidence: true
+  preserve_report_history: true
+  preserve_reporting_configuration_version: true
+  preserve_aidoa_dictionary_version: true
+  preserve_mapping_references: true
+  preserve_generation_timestamp: true
+  destructive_overwrite_permitted: false
+
+operational_restrictions:
+  actual_external_reporting_permitted: false
+  regulatory_submission_permitted: false
+  independent_validation_completed: false
+  operational_approval_completed: false
+  operational_use_authorized: false
+
+implementation_status:
+  reporting_architecture_definition: DRAFT
+  reporting_configuration: NOT_IMPLEMENTED
+  aidoa_sample_dictionary: NOT_IMPLEMENTED
+  dse_aidoa_mapping: NOT_IMPLEMENTED
+  periodic_reporting: NOT_IMPLEMENTED
+  expedited_reporting: NOT_IMPLEMENTED
+  report_persistence: NOT_IMPLEMENTED
+  development_feedback_integration: NOT_IMPLEMENTED
+  human_review_integration: NOT_IMPLEMENTED
+  integrated_demonstration: NOT_IMPLEMENTED
