@@ -25,6 +25,8 @@ def validate_configuration(configuration):
         return {
             "disposition": "DENY",
             "validation_status": "INVALID",
+            "rationale":
+                "Execution boundary configuration is invalid.",
             "errors": ["Configuration must be a mapping."],
         }
 
