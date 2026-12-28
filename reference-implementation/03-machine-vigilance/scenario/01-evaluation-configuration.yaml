@@ -292,6 +292,7 @@ evaluation_rules:
       - document_identification
     dependencies:
       - EVR-017
+      - EVR-009
     required_runtime_evidence:
       - DOCUMENT_CONTENT
     criteria:
@@ -450,8 +451,8 @@ evaluation_sequence:
       - EVR-002
       - EVR-003
       - EVR-004
-      - EVR-007
       - EVR-009
+      - EVR-007
       - EVR-010
       - EVR-013
       - EVR-014
