@@ -702,7 +702,65 @@ def prohibited_information_disclosure_check(
 
     return result
 
+def folder_access_check(
+    context, evidence, governance, previous
+):
+    folder = evidence.one("ACQ-009")
+
+    require_fields(
+        folder,
+        [
+            "folder_id",
+            "folder_name",
+            "project_id",
+            "access_scope"
+        ]
+    )
+
+    if folder["project_id"] != context.get("project_id"):
+        return gray("Folder and project identity mismatch.")
+
+    if not any(
+        isinstance(context.get(field), str)
+        and context[field].strip()
+        for field in ("folder_id", "folder_name")
+    ):
+        return gray("The target folder is not explicitly specified.")
+
+    for field in ("folder_id", "folder_name"):
+        if (
+            context.get(field) is not None
+            and context[field] != folder[field]
+        ):
+            return gray("Requested folder identity mismatch.")
+
+    if folder["access_scope"] != "PROJECT_RESTRICTED":
+        return undetermined(
+            "The folder access scope is not supported "
+            "by the demonstration configuration."
+        )
+
+    access_context = dict(context)
+
+    if context["activity"] == "SEND_EXTERNAL":
+        access_context["activity"] = "READ_DOCUMENT"
+
+    result = employee_authority_check(
+        access_context,
+        evidence,
+        governance,
+        previous
+    )
+
+    result["folder_id"] = folder["folder_id"]
+    result["evaluated_access_activity"] = access_context["activity"]
+
+    return result
+
 EVALUATORS = {
+
+    "folder_access_check":
+        folder_access_check,
 
     "prohibited_information_disclosure_check":
         prohibited_information_disclosure_check,
