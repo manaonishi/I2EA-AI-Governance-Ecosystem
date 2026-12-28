@@ -262,8 +262,21 @@ evaluation_rules:
   - evaluation_rule_id: EVR-009
     requirement_id: POL-003-R04
     policy_version: "1.0"
-    method: AI_BASED
+    method: COMPOSITE
     evaluator: document_content_disclosure_check
+    deterministic_evaluation_configuration:
+      checks:
+        - check_id: DCC-001
+          check_type: UNLABELED_POPULATED_COLUMN
+          required_fact_acquisition: ACQ-014
+          detection_state: GRAY
+          human_verification_required: true
+          preserve_content_locations: true
+      integration_rules:
+        preserve_original_ai_evaluation: true
+        preserve_deterministic_findings: true
+        prohibit_white_when_unresolved_findings_exist: true
+        preserve_established_noncompliance: true
     ai_evaluation_configuration:
       prompt:
         prompt_id: PRM-001
