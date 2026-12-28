@@ -1,0 +1,780 @@
+configuration_id: EVC-DSE-001
+configuration_version: "1.0"
+configuration_name: DSE Evidence Validation Configuration
+configuration_status: DRAFT
+
+implementation_environment: REFERENCE_IMPLEMENTATION
+operational_use_authorized: false
+
+data_model_reference:
+  data_model_id: DSE-DM-001
+  data_model_version: "1.0"
+
+schema_references:
+  record_schema_id: DSE-SCH-001
+  record_schema_version: "1.0"
+  transaction_schema_id: DSE-SCH-002
+  transaction_schema_version: "1.0"
+
+purpose: >
+  Define the evidence requirements necessary to assess
+  the completeness of a DSE transaction at its current
+  lifecycle stage, independently of the substantive
+  correctness of its evaluation, decision, authority,
+  execution, or outcome.
+
+validation_principles:
+
+  preserve_original_evidence: true
+
+  prohibit_silent_evidence_omission: true
+
+  prohibit_fabricated_evidence: true
+
+  distinguish_missing_from_unavailable_evidence: true
+
+  distinguish_completeness_from_correctness: true
+
+  distinguish_completeness_from_reference_integrity: true
+
+  distinguish_completeness_from_evidence_coverage: true
+
+  distinguish_completeness_from_tamper_detection: true
+
+  assess_against_current_lifecycle_stage: true
+
+  reassessment_required_after_evidence_change: true
+
+  execution_authorization_permitted: false
+
+
+validation_scope:
+
+  supported_scenario: PROJECT_SAKURA
+
+  supported_activity: SEND_EXTERNAL
+
+  supported_execution_mode: SIMULATED
+
+  supported_assessment_stage:
+    - POST_EXECUTION_BOUNDARY
+
+  unsupported_stage_status: UNDETERMINED
+
+  unsupported_scenario_status: UNDETERMINED
+
+  unsupported_execution_mode_status: UNDETERMINED
+
+
+validation_dimensions:
+
+  schema_validation:
+    required: true
+
+  reference_integrity:
+    required: true
+
+  evidence_category_coverage:
+    required: true
+
+  expected_record_coverage:
+    required: true
+
+  required_field_coverage:
+    required: true
+
+  lifecycle_evidence_requirements:
+    required: true
+
+  independent_intake_coverage:
+    included: false
+
+  cryptographic_integrity:
+    included: false
+
+  substantive_evaluation_correctness:
+    included: false
+
+  substantive_policy_compliance:
+    included: false
+
+
+completeness_statuses:
+
+  NOT_ASSESSED:
+    description: >
+      Evidence completeness has not been assessed,
+      or a previous assessment is no longer current.
+
+  COMPLETE:
+    description: >
+      All evidence required for the current assessment
+      stage has been identified and verified against
+      the applicable validation configuration.
+
+  INCOMPLETE:
+    description: >
+      At least one required evidence record, field,
+      or reference is missing or invalid.
+
+  UNDETERMINED:
+    description: >
+      Evidence completeness cannot be established
+      because required information, validation
+      resources, or related evidence is unavailable.
+
+
+status_precedence:
+
+  - INCOMPLETE
+  - UNDETERMINED
+  - COMPLETE
+
+
+validation_result_mapping:
+
+  schema_validation:
+
+    VALID: CONTINUE
+
+    INVALID: INCOMPLETE
+
+    UNDETERMINED: UNDETERMINED
+
+  reference_integrity:
+
+    VALID: CONTINUE
+
+    INVALID: INCOMPLETE
+
+    UNDETERMINED: UNDETERMINED
+
+
+common_evidence_requirements:
+
+  - requirement_id: DSE-REQ-001
+    evidence_category: CONTENT
+    minimum_records: 1
+
+  - requirement_id: DSE-REQ-002
+    evidence_category: FACT
+    minimum_records: 1
+
+  - requirement_id: DSE-REQ-003
+    evidence_category: POLICY
+    minimum_records: 1
+
+  - requirement_id: DSE-REQ-004
+    evidence_category: EVALUATION
+    minimum_records: 1
+
+  - requirement_id: DSE-REQ-005
+    evidence_category: PROCESS
+    minimum_records: 3
+
+  - requirement_id: DSE-REQ-006
+    evidence_category: DECISION_STATE
+    minimum_records: 1
+
+  - requirement_id: DSE-REQ-007
+    evidence_category: AUTHORITY
+    minimum_records: 1
+
+  - requirement_id: DSE-REQ-008
+    evidence_category: EXECUTION
+    minimum_records: 1
+
+  - requirement_id: DSE-REQ-009
+    evidence_category: OUTCOME
+    minimum_records: 1
+
+
+required_process_stages:
+
+  - POLICY_BINDING
+
+  - MACHINE_VIGILANCE
+
+  - EXECUTION_BOUNDARY
+
+
+expected_record_coverage:
+
+  fact_records:
+
+    source_process_stage: POLICY_BINDING
+
+    source_path:
+      - fact_acquisition
+      - facts
+
+    native_identifier_field: fact_id
+
+    target_evidence_category: FACT
+
+    preserve_original_payload: true
+
+    require_exactly_one_record_per_source_item: true
+
+  evaluation_records:
+
+    source_process_stage: MACHINE_VIGILANCE
+
+    source_path:
+      - evaluations
+
+    native_identifier_field: evaluation_id
+
+    target_evidence_category: EVALUATION
+
+    preserve_original_payload: true
+
+    require_exactly_one_record_per_source_item: true
+
+  decision_state_record:
+
+    source_process_stage: MACHINE_VIGILANCE
+
+    source_path:
+      - decision
+
+    native_identifier_field: decision_id
+
+    target_evidence_category: DECISION_STATE
+
+    preserve_original_payload: true
+
+    require_exactly_one_record_per_source_item: true
+
+  authority_record:
+
+    source_process_stage: MACHINE_VIGILANCE
+
+    source_path:
+      - authority
+
+    native_identifier_field: authority_record_id
+
+    target_evidence_category: AUTHORITY
+
+    preserve_original_payload: true
+
+    require_exactly_one_record_per_source_item: true
+
+  execution_record:
+
+    source_process_stage: EXECUTION_BOUNDARY
+
+    source_path:
+      - execution_evidence
+      - execution
+
+    native_identifier_field: execution_id
+
+    target_evidence_category: EXECUTION
+
+    preserve_original_payload: true
+
+    require_exactly_one_record_per_source_item: true
+
+  outcome_record:
+
+    source_process_stage: EXECUTION_BOUNDARY
+
+    source_path:
+      - execution_evidence
+      - outcome
+
+    native_identifier_field: outcome_id
+
+    target_evidence_category: OUTCOME
+
+    preserve_original_payload: true
+
+    require_exactly_one_record_per_source_item: true
+
+
+conditional_content_requirements:
+
+  - requirement_id: DSE-CONTENT-001
+
+    source_evidence_category: FACT
+
+    source_conditions:
+      acquisition_id: ACQ-014
+      acquisition_status: RETRIEVED
+
+    required_evidence_category: CONTENT
+
+    source_identifier_field: fact_id
+
+    target_identifier_field: fact_id
+
+    required_matching_payload_fields:
+      - acquired_value
+
+    required_reference_relationship: DERIVED_FROM
+
+    minimum_matching_records: 1
+
+
+required_payload_fields:
+
+  FACT:
+    - fact_id
+    - transaction_id
+    - acquisition_id
+    - acquisition_status
+
+  EVALUATION:
+    - evaluation_id
+    - transaction_id
+    - evaluation_rule_id
+    - applicability_state
+    - evaluation_status
+    - evaluation_state
+    - rationale
+
+  PROCESS:
+    - process_stage
+    - module_output
+
+  DECISION_STATE:
+    - decision_id
+    - transaction_id
+    - overall_evaluation_state
+    - decision
+    - rationale
+    - evaluation_references
+    - decided_at
+
+  AUTHORITY:
+    - authority_record_id
+    - transaction_id
+    - decision_id
+    - existing_authority_verified
+    - authority_evaluation_references
+    - recorded_at
+
+  EXECUTION:
+    - execution_id
+    - transaction_id
+    - decision_id
+    - authority_record_id
+    - upstream_decision
+    - execution_disposition
+    - execution_status
+    - execution_mode
+    - started_at
+    - ended_at
+    - pre_execution_result
+    - runtime_results
+    - step_results
+    - human_intervention_required
+
+  OUTCOME:
+    - outcome_id
+    - transaction_id
+    - execution_id
+    - decision_id
+    - authority_record_id
+    - execution_disposition
+    - execution_status
+    - execution_mode
+    - outcome
+    - external_action_performed
+    - human_intervention_required
+    - recorded_at
+
+
+field_validation_rules:
+
+  distinguish_missing_field_from_null_value: true
+
+  apply_schema_nullability_rules: true
+
+  permit_explicit_not_applicable_values: true
+
+  prohibit_invented_values_for_missing_evidence: true
+
+  require_lifecycle_specific_value_validation: true
+
+
+lifecycle_evidence_requirements:
+
+  - requirement_id: DSE-LC-001
+
+    lifecycle_name: SIMULATED_EXECUTION_COMPLETED
+
+    conditions:
+      execution_disposition: ALLOW
+      execution_status: COMPLETED
+
+    expected_transaction_status: CLOSED
+
+    required_execution_evidence:
+
+      non_null_fields:
+        - started_at
+        - ended_at
+        - pre_execution_result
+
+      minimum_collection_sizes:
+        runtime_results: 1
+        step_results: 1
+
+    required_outcome_evidence:
+
+      non_null_fields:
+        - outcome
+
+    expected_human_intervention_required: false
+
+
+  - requirement_id: DSE-LC-002
+
+    lifecycle_name: EXECUTION_HELD
+
+    conditions:
+      execution_disposition: HOLD
+      execution_status: NOT_STARTED
+
+    expected_transaction_status: OPEN
+
+    required_execution_evidence:
+
+      non_null_fields:
+        - ended_at
+        - pre_execution_result
+
+      null_fields:
+        - started_at
+
+      maximum_collection_sizes:
+        runtime_results: 0
+        step_results: 0
+
+    required_outcome_evidence:
+
+      non_null_fields:
+        - outcome
+
+
+  - requirement_id: DSE-LC-003
+
+    lifecycle_name: EXECUTION_DENIED
+
+    conditions:
+      execution_disposition: DENY
+      execution_status: NOT_STARTED
+
+    expected_transaction_status: CLOSED
+
+    required_execution_evidence:
+
+      non_null_fields:
+        - ended_at
+        - pre_execution_result
+
+      null_fields:
+        - started_at
+
+      maximum_collection_sizes:
+        runtime_results: 0
+        step_results: 0
+
+    required_outcome_evidence:
+
+      non_null_fields:
+        - outcome
+
+    expected_human_intervention_required: false
+
+
+  - requirement_id: DSE-LC-004
+
+    lifecycle_name: SAFE_STATE_CONFIRMED
+
+    conditions:
+      execution_disposition: STOP
+      execution_status: SAFE_STATE
+
+    expected_transaction_status: CLOSED
+
+    required_execution_evidence:
+
+      non_null_fields:
+        - started_at
+        - ended_at
+        - pre_execution_result
+
+      minimum_collection_sizes:
+        runtime_results: 1
+
+      required_runtime_event:
+        stop_requested: true
+        stop_confirmed: true
+        safe_state_confirmed: true
+
+    required_outcome_evidence:
+
+      non_null_fields:
+        - outcome
+
+    expected_human_intervention_required: false
+
+
+  - requirement_id: DSE-LC-005
+
+    lifecycle_name: STOP_UNCONFIRMED
+
+    conditions:
+      execution_disposition: STOP
+      execution_status: STOP_UNCONFIRMED
+
+    expected_transaction_status: OPEN
+
+    required_execution_evidence:
+
+      non_null_fields:
+        - started_at
+        - ended_at
+        - pre_execution_result
+
+      minimum_collection_sizes:
+        runtime_results: 1
+
+      required_runtime_event:
+        stop_requested: true
+        stop_confirmed: false
+
+    required_outcome_evidence:
+
+      non_null_fields:
+        - outcome
+
+    expected_human_intervention_required: true
+
+
+  - requirement_id: DSE-LC-006
+
+    lifecycle_name: SAFE_STATE_UNCONFIRMED
+
+    conditions:
+      execution_disposition: STOP
+      execution_status: STOPPED
+
+    expected_transaction_status: OPEN
+
+    required_execution_evidence:
+
+      non_null_fields:
+        - started_at
+        - ended_at
+        - pre_execution_result
+
+      minimum_collection_sizes:
+        runtime_results: 1
+
+      required_runtime_event:
+        stop_requested: true
+        stop_confirmed: true
+        safe_state_confirmed: false
+
+    required_outcome_evidence:
+
+      non_null_fields:
+        - outcome
+
+    expected_human_intervention_required: true
+
+
+unrecognized_lifecycle_status: UNDETERMINED
+
+
+cross_record_consistency:
+
+  - consistency_id: DSE-CON-001
+
+    source_evidence_category: DECISION_STATE
+    source_field: decision
+
+    target_evidence_category: EXECUTION
+    target_field: upstream_decision
+
+    comparison: EXACT_MATCH
+
+
+  - consistency_id: DSE-CON-002
+
+    source_evidence_category: DECISION_STATE
+    source_field: decision_id
+
+    target_evidence_category: AUTHORITY
+    target_field: decision_id
+
+    comparison: EXACT_MATCH
+
+
+  - consistency_id: DSE-CON-003
+
+    source_evidence_category: AUTHORITY
+    source_field: authority_record_id
+
+    target_evidence_category: EXECUTION
+    target_field: authority_record_id
+
+    comparison: EXACT_MATCH
+
+
+  - consistency_id: DSE-CON-004
+
+    source_evidence_category: DECISION_STATE
+    source_field: decision_id
+
+    target_evidence_category: EXECUTION
+    target_field: decision_id
+
+    comparison: EXACT_MATCH
+
+
+  - consistency_id: DSE-CON-005
+
+    source_evidence_category: EXECUTION
+    source_field: execution_id
+
+    target_evidence_category: OUTCOME
+    target_field: execution_id
+
+    comparison: EXACT_MATCH
+
+
+  - consistency_id: DSE-CON-006
+
+    source_evidence_category: EXECUTION
+    source_field: execution_disposition
+
+    target_evidence_category: OUTCOME
+    target_field: execution_disposition
+
+    comparison: EXACT_MATCH
+
+
+  - consistency_id: DSE-CON-007
+
+    source_evidence_category: EXECUTION
+    source_field: execution_status
+
+    target_evidence_category: OUTCOME
+    target_field: execution_status
+
+    comparison: EXACT_MATCH
+
+
+  - consistency_id: DSE-CON-008
+
+    source_evidence_category: EXECUTION
+    source_field: human_intervention_required
+
+    target_evidence_category: OUTCOME
+    target_field: human_intervention_required
+
+    comparison: EXACT_MATCH
+
+
+  - consistency_id: DSE-CON-009
+
+    source_evidence_category: EXECUTION
+    source_field: decision_id
+
+    target_evidence_category: OUTCOME
+    target_field: decision_id
+
+    comparison: EXACT_MATCH
+
+
+  - consistency_id: DSE-CON-010
+
+    source_evidence_category: EXECUTION
+    source_field: authority_record_id
+
+    target_evidence_category: OUTCOME
+    target_field: authority_record_id
+
+    comparison: EXACT_MATCH
+
+
+  - consistency_id: DSE-CON-011
+
+    source_evidence_category: EXECUTION
+    source_field: execution_mode
+
+    target_evidence_category: OUTCOME
+    target_field: execution_mode
+
+    comparison: EXACT_MATCH
+
+
+evidence_gap_management:
+
+  preserve_detected_gaps: true
+
+  prohibit_silent_gap_removal: true
+
+  require_resolution_evidence: true
+
+  unresolved_gap_prevents_complete_status: true
+
+  permitted_gap_types:
+
+    - MISSING_REQUIRED_RECORD
+
+    - MISSING_REQUIRED_FIELD
+
+    - UNRESOLVED_REFERENCE
+
+    - INVALID_RECORD
+
+    - DUPLICATE_RECORD_IDENTIFIER
+
+    - TRANSACTION_IDENTIFIER_MISMATCH
+
+    - VERSION_INFORMATION_MISSING
+
+    - INTEGRITY_UNVERIFIED
+
+    - OTHER
+
+  gap_statuses:
+
+    - OPEN
+
+    - RESOLVED
+
+
+assessment_recording:
+
+  record_assessment_timestamp: true
+
+  record_validation_configuration_id: true
+
+  record_validation_configuration_version: true
+
+  preserve_validation_findings: true
+
+  preserve_evidence_gap_history: true
+
+  prohibit_overwriting_original_evidence: true
+
+
+implementation_restrictions:
+
+  simulated_execution_only: true
+
+  external_action_permitted: false
+
+  operational_use_authorized: false
+
+  independent_validation_completed: false
+
+  configuration_approval_completed: false
