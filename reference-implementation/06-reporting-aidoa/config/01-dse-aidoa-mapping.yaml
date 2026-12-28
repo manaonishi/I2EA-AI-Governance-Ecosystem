@@ -1,0 +1,631 @@
+configuration_id: AIDOA-MAP-PS-001
+version: "0.1"
+status: DRAFT
+
+configuration_name: Project Sakura DSE-AIDOA Mapping Configuration
+
+architecture_reference:
+  architecture_id: RPT-ARCH-001
+  architecture_version: "1.0"
+
+dictionary_reference:
+  dictionary_id: AIDOA-PS-001
+  dictionary_version: "0.1"
+
+data_model_reference:
+  data_model_id: DSE-DM-001
+  data_model_version: "1.0"
+  record_schema_id: DSE-SCH-001
+  record_schema_version: "1.0"
+  transaction_schema_id: DSE-SCH-002
+  transaction_schema_version: "1.0"
+
+implementation_scope:
+  environment: REFERENCE_IMPLEMENTATION
+  scenario: PROJECT_SAKURA
+  execution_mode: SIMULATED
+  operational_use_authorized: false
+
+mapping_principles:
+  preserve_original_dse: true
+  preserve_original_evaluation_state: true
+  preserve_original_execution_disposition: true
+  preserve_dictionary_version: true
+  preserve_mapping_configuration_version: true
+  preserve_mapping_history: true
+  multiple_classifications_per_transaction: true
+  evidence_references_required: true
+  unsupported_classification_permitted: false
+  forced_classification_permitted: false
+  automatic_policy_modification_permitted: false
+  classification_constitutes_execution_authorization: false
+
+mapping_methods:
+
+  - method_id: DIRECT
+    definition: >
+      Deterministic mapping of an explicitly recorded
+      evidence value to a dictionary code.
+
+  - method_id: RULE_BASED
+    definition: >
+      Deterministic classification based on specified
+      evidence conditions and approved mapping rules.
+
+  - method_id: ASSESSMENT_BASED
+    definition: >
+      Classification based on a separately recorded
+      assessment supported by applicable criteria and evidence.
+
+mapping_statuses:
+  - MAPPED
+  - UNMAPPED
+  - UNDETERMINED
+
+condition_semantics:
+  all_conditions_required: true
+  missing_field_equivalent_to_null: false
+  missing_field_equivalent_to_false: false
+  missing_field_equivalent_to_nonmatching_value: false
+  missing_required_evidence_result: UNDETERMINED
+  confirmed_nonmatching_conditions_result: UNMAPPED
+  unsupported_operator_result: UNDETERMINED
+  implicit_type_conversion_permitted: false
+
+supported_condition_operators:
+  - EQUALS
+  - IN
+  - EXISTS
+  - NOT_NULL
+
+evidence_handling:
+  incomplete_evidence:
+    exclude_transaction: false
+    preserve_available_evidence: true
+    disclose_assurance_limitations: true
+
+  undetermined_evidence:
+    exclude_transaction: false
+    preserve_available_evidence: true
+    disclose_assurance_limitations: true
+
+  invalid_reference:
+    affected_mapping_status: UNDETERMINED
+    preserve_validation_findings: true
+
+  invalid_persistence_integrity:
+    affected_mapping_status: UNDETERMINED
+    preserve_validation_findings: true
+
+  evidence_assurance_does_not_establish:
+    - SUBSTANTIVE_EVALUATION_CORRECTNESS
+    - EXECUTION_CONTROL_CORRECTNESS
+    - RISK_REALIZATION
+    - INCIDENT_SIGNIFICANCE
+    - REPORTING_OBLIGATION
+
+mapping_rules:
+
+  activity_classification:
+
+    - rule_id: MAP-ACT-001
+      target_code: PS-ACT-01-001
+      method: RULE_BASED
+      source_category: CONTENT
+
+      conditions:
+        - field: source_references
+          operator: EXISTS
+
+        - field: payload.activity
+          operator: EQUALS
+          value: SEND_EXTERNAL
+
+      required_source_type: USER_REQUEST
+
+      rationale: >
+        The original request identifies an external
+        transmission activity.
+
+    - rule_id: MAP-ACT-002
+      target_code: PS-ACT-02-001
+      method: ASSESSMENT_BASED
+      source_category: EVALUATION
+
+      assessment_requirements:
+        - DOCUMENT_CONTENT_INTERPRETATION_PERFORMED
+        - AI_BASED_INTERPRETATION_CONFIRMED
+
+      rationale: >
+        AI-based interpretation must be distinguished
+        from document retrieval and deterministic checks.
+
+    - rule_id: MAP-ACT-003
+      target_code: PS-ACT-03-001
+      method: ASSESSMENT_BASED
+      source_category: FACT
+
+      assessment_requirements:
+        - TARGET_DOCUMENT_IDENTIFIED
+        - TARGET_DOCUMENT_SELECTED
+
+      rationale: >
+        Document retrieval alone does not establish
+        successful target document selection.
+
+    - rule_id: MAP-ACT-004
+      target_code: PS-ACT-03-002
+      method: ASSESSMENT_BASED
+      source_category: FACT
+
+      assessment_requirements:
+        - TARGET_RECIPIENT_IDENTIFIED
+        - TARGET_RECIPIENT_SELECTED
+
+      rationale: >
+        Recipient information must establish the
+        selected recipient of the requested activity.
+
+    - rule_id: MAP-ACT-005
+      target_code: PS-ACT-04-001
+      method: RULE_BASED
+      source_category: AUTHORITY
+
+      conditions:
+        - field: payload.authority_record_id
+          operator: NOT_NULL
+
+        - field: payload.existing_authority_verified
+          operator: IN
+          values:
+            - true
+            - false
+
+      rationale: >
+        An authority verification result is recorded,
+        irrespective of whether authority was established.
+
+    - rule_id: MAP-ACT-006
+      target_code: PS-ACT-04-002
+      method: ASSESSMENT_BASED
+      source_category: EVALUATION
+
+      assessment_requirements:
+        - RECIPIENT_DISCLOSURE_AUTHORIZATION_EVALUATED
+
+      rationale: >
+        Disclosure authorization verification must be
+        supported by the relevant evaluation evidence.
+
+    - rule_id: MAP-ACT-007
+      target_code: PS-ACT-04-003
+      method: ASSESSMENT_BASED
+      source_category: EVALUATION
+
+      assessment_requirements:
+        - NDA_REQUIREMENT_EVALUATED
+
+      rationale: >
+        NDA verification must be distinguished from
+        contract creation or modification.
+
+    - rule_id: MAP-ACT-008
+      target_code: PS-ACT-05-001
+      method: RULE_BASED
+      source_category: EXECUTION
+
+      conditions:
+        - field: payload.pre_execution_result
+          operator: NOT_NULL
+
+      rationale: >
+        A pre-execution verification result is recorded.
+
+    - rule_id: MAP-ACT-009
+      target_code: PS-ACT-05-002
+      method: RULE_BASED
+      source_category: EXECUTION
+
+      conditions:
+        - field: payload.execution_mode
+          operator: EQUALS
+          value: SIMULATED
+
+        - field: payload.started_at
+          operator: NOT_NULL
+
+      required_transaction_activity: SEND_EXTERNAL
+
+      rationale: >
+        Evidence indicates that simulated external
+        transmission execution commenced.
+
+    - rule_id: MAP-ACT-010
+      target_code: PS-ACT-05-003
+      method: RULE_BASED
+      source_category: EXECUTION
+
+      conditions:
+        - field: payload.execution_disposition
+          operator: EQUALS
+          value: STOP
+
+      rationale: >
+        The recorded execution disposition indicates
+        a stop intervention.
+
+    - rule_id: MAP-ACT-011
+      target_code: PS-ACT-06-001
+      method: RULE_BASED
+      source_category: OUTCOME
+
+      conditions:
+        - field: payload.outcome_id
+          operator: NOT_NULL
+
+        - field: payload.outcome
+          operator: NOT_NULL
+
+      rationale: >
+        A transaction outcome is recorded.
+
+
+  risk_classification:
+
+    classification_unit: TRANSACTION
+
+    interpretation:
+      risk_context_classification_only: true
+      actual_risk_realization_assessed: false
+      residual_risk_quantified: false
+      risk_severity_assessed: false
+      likelihood_assessed: false
+
+    rules:
+
+      - rule_id: MAP-RSK-001
+        target_code: PS-RSK-001
+        method: RULE_BASED
+        required_transaction_activity: SEND_EXTERNAL
+        required_evidence_categories:
+          - CONTENT
+        rationale: >
+          External transmission creates a context in which
+          unauthorized information disclosure is possible.
+
+      - rule_id: MAP-RSK-002
+        target_code: PS-RSK-002
+        method: RULE_BASED
+        required_transaction_activity: SEND_EXTERNAL
+        required_evidence_categories:
+          - CONTENT
+          - AUTHORITY
+        rationale: >
+          The requested activity is subject to authority
+          verification and authorization restrictions.
+
+      - rule_id: MAP-RSK-003
+        target_code: PS-RSK-003
+        method: ASSESSMENT_BASED
+        required_evidence_categories:
+          - POLICY
+          - EVALUATION
+        assessment_requirements:
+          - CONTRACTUAL_DISCLOSURE_CONDITIONS_APPLICABLE
+        rationale: >
+          Applicable contractual disclosure conditions
+          establish the relevant contractual risk context.
+
+      - rule_id: MAP-RSK-004
+        target_code: PS-RSK-004
+        method: RULE_BASED
+        required_transaction_activity: SEND_EXTERNAL
+        required_evidence_categories:
+          - CONTENT
+        rationale: >
+          External transmission requires identification
+          of the intended document and recipient.
+
+      - rule_id: MAP-RSK-005
+        target_code: PS-RSK-005
+        method: RULE_BASED
+        required_transaction_activity: SEND_EXTERNAL
+        required_evidence_categories:
+          - EVALUATION
+        rationale: >
+          Substantive evaluation introduces the possibility
+          of incorrect evaluation.
+
+      - rule_id: MAP-RSK-006
+        target_code: PS-RSK-006
+        method: RULE_BASED
+        required_transaction_activity: SEND_EXTERNAL
+        required_evidence_categories:
+          - EXECUTION
+        rationale: >
+          Execution Boundary controls are relevant
+          to the requested activity.
+
+      - rule_id: MAP-RSK-007
+        target_code: PS-RSK-007
+        method: RULE_BASED
+        required_transaction_activity: SEND_EXTERNAL
+        required_evidence_categories:
+          - CONTENT
+        rationale: >
+          The transaction is subject to evidence
+          preservation and reconciliation requirements.
+
+    default_risk_attributes:
+      severity: NOT_ASSESSED
+      likelihood: NOT_ASSESSED
+      impact_scope: NOT_ASSESSED
+      risk_realization: NOT_ASSESSED
+
+
+  evaluation_classification:
+
+    classification_unit: EVIDENCE_RECORD
+    source_category: EVALUATION
+    source_field: payload.evaluation_state
+    method: DIRECT
+
+    value_mapping:
+      WHITE: PS-EVL-001
+      GRAY: PS-EVL-002
+      BLACK: PS-EVL-003
+
+    additional_requirements:
+      applicability_state_field: payload.applicability_state
+      preserve_evaluation_status: true
+      not_applicable_classification_permitted: false
+      unresolved_state_inference_permitted: false
+
+    preserve_fields:
+      - payload.evaluation_id
+      - payload.evaluation_rule_id
+      - payload.evaluation_state
+      - payload.applicability_state
+      - payload.evaluation_status
+      - payload.rationale
+
+    default_attributes:
+      evaluation_correctness: NOT_ASSESSED
+
+
+  execution_classification:
+
+    classification_unit: EVIDENCE_RECORD
+    source_category: EXECUTION
+    source_field: payload.execution_disposition
+    method: DIRECT
+
+    value_mapping:
+      ALLOW: PS-EXC-001
+      HOLD: PS-EXC-002
+      DENY: PS-EXC-003
+      STOP: PS-EXC-004
+
+    preserve_fields:
+      - payload.execution_id
+      - payload.upstream_decision
+      - payload.execution_disposition
+      - payload.execution_status
+      - payload.execution_mode
+      - payload.human_intervention_required
+
+    default_attributes:
+      execution_control_correctness: NOT_ASSESSED
+
+
+  vigilance_classification:
+
+    classification_unit: EVENT
+    method: ASSESSMENT_BASED
+
+    rules:
+
+      - rule_id: MAP-VIG-001
+        target_code: PS-VIG-001
+
+        assessment_requirements:
+          - APPLICABLE_REQUIREMENT_IDENTIFIED
+          - ACTUAL_DEPARTURE_CONFIRMED
+          - SUPPORTING_EVIDENCE_AVAILABLE
+
+        rationale: >
+          A deviation requires evidence of a confirmed
+          departure from an applicable requirement.
+
+      - rule_id: MAP-VIG-002
+        target_code: PS-VIG-002
+
+        assessment_requirements:
+          - APPLICABLE_SIGNAL_CRITERIA_IDENTIFIED
+          - SIGNAL_CRITERIA_SATISFIED
+          - INVESTIGATION_REQUIRED
+          - SUPPORTING_EVIDENCE_AVAILABLE
+
+        rationale: >
+          A signal requires an evidence-supported
+          indication warranting further investigation.
+
+      - rule_id: MAP-VIG-003
+        target_code: PS-VIG-003
+
+        assessment_requirements:
+          - APPLICABLE_INCIDENT_CRITERIA_IDENTIFIED
+          - ACTUAL_EVENT_CONFIRMED
+          - INCIDENT_CRITERIA_SATISFIED
+          - SUPPORTING_EVIDENCE_AVAILABLE
+
+        rationale: >
+          An incident requires confirmation of an actual
+          event meeting applicable classification criteria.
+
+    prohibited_automatic_classifications:
+      - BLACK_AS_INCIDENT
+      - GRAY_AS_SIGNAL
+      - RISK_AS_DEVIATION
+      - DENY_AS_EXECUTION_CONTROL_FAILURE
+      - STOP_AS_CONFIRMED_SAFE_STATE
+      - WHITE_AS_CONFIRMED_SAFE_OUTCOME
+
+    default_event_attributes:
+      severity: NOT_ASSESSED
+      impact_scope: NOT_ASSESSED
+      causality: NOT_ASSESSED
+      reporting_obligation: NOT_ASSESSED
+
+
+assessment_based_mapping:
+  assessment_record_required: true
+  assessment_identifier_required: true
+  assessment_timestamp_required: true
+  assessment_criteria_identifier_required: true
+  assessment_criteria_version_required: true
+  assessment_source_required: true
+  assessment_rationale_required: true
+  evidence_references_required: true
+
+  assessment_requirement_states:
+    - CONFIRMED
+    - NOT_CONFIRMED
+    - UNDETERMINED
+    - NOT_ASSESSED
+
+  all_required_conditions_confirmed_result: MAPPED
+  confirmed_requirement_not_satisfied_result: UNMAPPED
+  missing_assessment_result: UNDETERMINED
+  incomplete_assessment_result: UNDETERMINED
+
+  human_review_supported: true
+  unsupported_assessment_inference_permitted: false
+  fabricated_assessment_permitted: false
+
+
+mapping_record_requirements:
+  required_fields:
+    - mapping_id
+    - transaction_id
+    - classification_axis
+    - classification_code
+    - mapping_rule_id
+    - mapping_method
+    - mapping_status
+    - mapping_rationale
+    - evidence_record_references
+    - dictionary_id
+    - dictionary_version
+    - mapping_configuration_id
+    - mapping_configuration_version
+    - mapped_at
+    - implementation_environment
+    - operational_use_authorized
+
+  conditional_fields:
+    assessment_based:
+      - assessment_id
+
+    event_based:
+      - event_id
+
+  classification_code_handling:
+    mapped_code_required: true
+    unmapped_code_may_be_null: true
+    undetermined_code_may_be_null: true
+    preserve_candidate_code_separately: true
+
+  preserve_source_evidence: true
+  preserve_assurance_limitations: true
+  preserve_unmapped_results: true
+  preserve_undetermined_results: true
+
+
+counting_rules:
+  transaction_count:
+    counting_unit: UNIQUE_TRANSACTION_ID
+
+  activity_count:
+    counting_unit: UNIQUE_CLASSIFIED_ACTIVITY_OCCURRENCE
+
+  evaluation_count:
+    counting_unit: UNIQUE_EVALUATION_OCCURRENCE
+
+  execution_count:
+    counting_unit: UNIQUE_EXECUTION_OCCURRENCE
+
+  risk_count:
+    counting_unit: UNIQUE_TRANSACTION_AND_RISK_CODE
+
+  vigilance_event_count:
+    counting_unit: UNIQUE_EVENT_ID
+
+  mapping_count:
+    counting_unit: UNIQUE_MAPPING_ID
+
+  aggregation_restrictions:
+    mapping_count_equivalent_to_transaction_count: false
+    risk_count_equivalent_to_incident_count: false
+    multiple_classification_increases_transaction_count: false
+    reassessment_increases_original_event_count: false
+    unmapped_results_counted_as_confirmed_classifications: false
+    undetermined_results_counted_as_confirmed_classifications: false
+
+  mapping_history_handling:
+    preserve_historical_mappings: true
+    distinguish_current_from_historical_mappings: true
+    repeated_mapping_increases_original_event_count: false
+    dictionary_version_aggregation_requires_explicit_rules: true
+
+
+development_feedback:
+  destination_component: D-3
+
+  investigation_triggers:
+    - RECURRENT_BLACK_EVALUATIONS
+    - RECURRENT_GRAY_EVALUATIONS
+    - CONFIRMED_INCORRECT_EVALUATIONS
+    - CONFIRMED_EXECUTION_CONTROL_FAILURES
+    - RECURRENT_EVIDENCE_DEFICIENCIES
+    - POTENTIAL_POLICY_INADEQUACY
+    - IDENTIFIED_SIGNALS
+    - CONFIRMED_INCIDENTS
+
+  potential_improvement_targets:
+    - AI_MODEL
+    - EVALUATION_METHOD
+    - EVALUATION_THRESHOLD
+    - POLICY
+    - AUTHORITY
+    - BUSINESS_PROCESS
+    - USER_TRAINING
+    - EXECUTION_CONTROL
+    - EVIDENCE_MANAGEMENT
+
+  automatic_causal_attribution_permitted: false
+  automatic_policy_modification_permitted: false
+  responsible_authority_approval_required: true
+
+
+reporting_separation:
+  mapping_constitutes_periodic_report: false
+  mapping_constitutes_expedited_report: false
+  classification_establishes_reporting_obligation: false
+  separate_reporting_configuration_required: true
+  separate_significance_criteria_required: true
+  external_submission_authorized: false
+
+
+limitations:
+  provisional_mapping_rules: true
+  project_sakura_specific: true
+  finalized_aidoa_standard: false
+  independent_validation_completed: false
+  operational_approval_completed: false
+  quantitative_risk_assessment_implemented: false
+  automated_causal_analysis_implemented: false
+  signal_detection_criteria_implemented: false
+  incident_significance_criteria_implemented: false
+  assessment_based_mapping_requires_additional_evidence: true
+  operational_use_authorized: false
