@@ -1,0 +1,23 @@
+{
+  "evaluation_state": "WHITE",
+  "identified_information_types": [
+    {
+      "information_type_id": "INF-001",
+      "content_locations": [
+        "Parts List"
+      ],
+      "rationale": "The document contains parts list information permitted for conditional external disclosure."
+    }
+  ],
+  "suspected_information_types": [],
+  "evidence_references": [
+    "E1",
+    "E2"
+  ],
+  "content_locations": [
+    "Parts List"
+  ],
+  "rationale": "No prohibited information was identified in the supplied document content.",
+  "unresolved_conditions": [],
+  "human_verification_required": false
+}
