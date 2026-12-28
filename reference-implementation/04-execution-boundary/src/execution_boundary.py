@@ -18,6 +18,10 @@ from direct_intervention import (
     check_direct_intervention,
 )
 
+from validate_configuration import (
+    validate_configuration,
+)
+
 def verify_upstream(evaluation_result):
 
     transaction_id = evaluation_result.get("transaction_id")
@@ -166,10 +170,16 @@ def evaluate_execution_boundary(
             "transaction_id": transaction_id,
             "execution_disposition": disposition,
             "rationale": rationale,
-            "boundary_configuration_id":
-                configuration.get("configuration_id"),
-            "boundary_configuration_version":
-                configuration.get("version"),
+            "boundary_configuration_id": (
+                configuration.get("configuration_id")
+                if isinstance(configuration, dict)
+                else None
+            ),
+            "boundary_configuration_version": (
+                configuration.get("version")
+                if isinstance(configuration, dict)
+                else None
+            ),
             "boundary_checks": checks,
             "evaluated_at":
                 datetime.now(timezone.utc).isoformat(),
@@ -178,6 +188,16 @@ def evaluate_execution_boundary(
             "execution_authorized": False,
             "operational_use_authorized": False,
         }
+
+    validation = validate_configuration(configuration)
+
+    checks["configuration_validation"] = validation
+
+    if validation["disposition"] != "CONTINUE":
+        return finish(
+            "DENY",
+            validation["rationale"],
+        )
 
     intervention = check_direct_intervention(
         configuration,
