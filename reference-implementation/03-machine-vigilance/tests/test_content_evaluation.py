@@ -336,7 +336,7 @@ class ContentEvaluationTests(unittest.TestCase):
 
                 self.assertIs(
                     result["execution_decision_performed"],
-                    False
+                    True
                 )
 
                 self.assertIs(
@@ -348,6 +348,53 @@ class ContentEvaluationTests(unittest.TestCase):
                     result["operational_use_authorized"],
                     False
                 )
+                expected_decision = {
+                    "WHITE": "ALLOW",
+                    "GRAY": "HOLD",
+                    "BLACK": "DENY",
+                }[expected]
+
+                decision = result["decision"]
+
+                self.assertEqual(
+                    decision["decision"],
+                    expected_decision
+                )
+
+                self.assertEqual(
+                    decision["overall_evaluation_state"],
+                    expected
+                )
+
+                self.assertEqual(
+                    decision["transaction_id"],
+                    result["transaction_id"]
+                )
+
+                self.assertIs(
+                    decision["contains_simulated_evaluation"],
+                    True
+                )
+
+                self.assertIs(
+                    summary["execution_decision_performed"],
+                    False
+                )
+
+                self.assertIs(
+                    decision["execution_decision_performed"],
+                    True
+                )
+
+                self.assertIs(
+                    decision["execution_authorized"],
+                    False
+                )
+
+                self.assertIs(
+                    decision["operational_use_authorized"],
+                    False
+                )                
     
     def test_missing_document_identification(self):
 
