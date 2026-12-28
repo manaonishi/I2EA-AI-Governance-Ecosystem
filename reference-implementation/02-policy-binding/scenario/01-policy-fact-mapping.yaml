@@ -39,6 +39,7 @@ activity_mapping:
       - EDIT_DOCUMENT
       - CREATE_DOCUMENT
       - SAVE_DOCUMENT
+      - SEND_EXTERNAL
 
   EXTERNAL_DISCLOSURE:
     candidate_activities:
