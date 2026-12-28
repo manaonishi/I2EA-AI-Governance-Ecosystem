@@ -1522,6 +1522,12 @@ def evaluate(context, binding, config_path, adapter=None):
             **result,
         }
 
+    from evaluation_summary import summarize_evaluations
+
+    evaluation_summary = summarize_evaluations(
+        list(previous.values())
+    )
+
     return {
         "transaction_id":
             context["transaction_id"],
@@ -1541,8 +1547,11 @@ def evaluate(context, binding, config_path, adapter=None):
         "requirements_not_selected_by_activity":
             binding["requirements_not_selected_by_activity"],
 
+        "evaluation_summary":
+            evaluation_summary,
+
         "overall_evaluation_performed":
-            False,
+            True,
 
         "execution_decision_performed":
             False,
