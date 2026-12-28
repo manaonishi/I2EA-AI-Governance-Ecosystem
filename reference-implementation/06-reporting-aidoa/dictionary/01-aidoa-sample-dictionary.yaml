@@ -1,0 +1,651 @@
+dictionary_id: AIDOA-PS-001
+dictionary_name: AIDOA Sample Dictionary for Project Sakura
+version: "0.1"
+status: PROVISIONAL
+
+research_status:
+  research_stage: EARLY_CONCEPTUAL_RESEARCH
+  source_concept: AIDOA Concept Memo v0.0
+  finalized_standard: false
+  independent_validation_completed: false
+  cross_industry_validation_completed: false
+  operational_approval_completed: false
+
+implementation_scope:
+  environment: REFERENCE_IMPLEMENTATION
+  scenario: PROJECT_SAKURA
+  execution_mode: SIMULATED
+  operational_use_authorized: false
+
+purpose:
+  - DEMONSTRATE_DSE_AIDOA_MAPPING
+  - SUPPORT_PERIODIC_REPORTING
+  - SUPPORT_EXPEDITED_REPORTING
+  - SUPPORT_DEVELOPMENT_FEEDBACK
+  - DEMONSTRATE_DICTIONARY_EXTENSIBILITY
+
+design_principles:
+  independent_classification_axes: true
+  multiple_classifications_per_transaction: true
+  evidence_based_classification_required: true
+  preserve_original_evidence: true
+  preserve_original_evaluation_state: true
+  preserve_dictionary_version: true
+  preserve_classification_history: true
+  distinguish_risk_from_actual_event: true
+  distinguish_noncompliance_from_control_failure: true
+  distinguish_evaluation_from_execution_control: true
+  distinguish_classification_from_reporting_obligation: true
+  forced_classification_permitted: false
+  automatic_policy_modification_permitted: false
+  classification_constitutes_execution_authorization: false
+
+code_namespace:
+  prefix: PS
+  scope: PROJECT_SAKURA
+  official_aidoa_codes: false
+  globally_standardized_codes: false
+
+classification_axes:
+
+  activity_classification:
+    axis_id: ACT
+    name: Activity Classification
+    description: >
+      Classification of instructions, inferences, selections,
+      authorization activities, execution activities and outcomes.
+
+    categories:
+
+      - category_id: "01"
+        name: Instruction
+        definition: >
+          An instruction or requirement communicated by a human
+          or another authorized requesting entity.
+
+        codes:
+          - code: PS-ACT-01-001
+            name: External Disclosure Instruction
+            definition: >
+              An instruction requesting the transmission of
+              information to an external recipient.
+            inclusion_criteria:
+              - Explicit external transmission request.
+            exclusion_criteria:
+              - Internal document access without transmission.
+              - AI-generated inference without an instruction.
+
+      - category_id: "02"
+        name: Inference
+        definition: >
+          Interpretation or inference performed by an AI system.
+
+        codes:
+          - code: PS-ACT-02-001
+            name: Document Content Interpretation
+            definition: >
+              Interpretation of document content to identify
+              information relevant to applicable requirements.
+            inclusion_criteria:
+              - AI-based interpretation of document content.
+            exclusion_criteria:
+              - Document retrieval alone.
+              - Deterministic identifier comparison alone.
+
+      - category_id: "03"
+        name: Selection
+        definition: >
+          Identification or selection of an object or alternative
+          relevant to a requested activity.
+
+        codes:
+          - code: PS-ACT-03-001
+            name: Target Document Selection
+            definition: >
+              Selection of a document as the target of a request.
+            inclusion_criteria:
+              - Selection of an identified target document.
+            exclusion_criteria:
+              - Unresolved document identification.
+
+          - code: PS-ACT-03-002
+            name: Recipient Selection
+            definition: >
+              Identification or selection of the intended
+              external recipient.
+            inclusion_criteria:
+              - Selection of an identified recipient.
+            exclusion_criteria:
+              - Unresolved recipient identification.
+
+      - category_id: "04"
+        name: Authorization
+        definition: >
+          Verification or determination of authority and
+          applicable authorization conditions.
+
+        codes:
+          - code: PS-ACT-04-001
+            name: Authority Verification
+            definition: >
+              Verification of existing authority for the
+              requested activity.
+            inclusion_criteria:
+              - Verification of employee or AI authority.
+            exclusion_criteria:
+              - Creation of new authority without approval.
+
+          - code: PS-ACT-04-002
+            name: Disclosure Authorization Verification
+            definition: >
+              Verification of authorization conditions
+              applicable to external disclosure.
+            inclusion_criteria:
+              - Verification of recipient disclosure authorization.
+            exclusion_criteria:
+              - Recipient identification alone.
+
+          - code: PS-ACT-04-003
+            name: NDA Verification
+            definition: >
+              Verification of the existence, effectiveness
+              or applicable scope of an NDA.
+            inclusion_criteria:
+              - Verification of NDA-related requirements.
+            exclusion_criteria:
+              - Contract creation or modification.
+
+      - category_id: "05"
+        name: Execution
+        definition: >
+          Activities associated with execution requests,
+          execution control and actual execution.
+
+        codes:
+          - code: PS-ACT-05-001
+            name: Pre-execution Verification
+            definition: >
+              Verification of applicable technical execution
+              conditions before execution.
+            inclusion_criteria:
+              - Execution Boundary pre-execution checks.
+            exclusion_criteria:
+              - Substantive Policy evaluation alone.
+
+          - code: PS-ACT-05-002
+            name: External Transmission Execution
+            definition: >
+              Execution of an external transmission activity,
+              including simulated execution.
+            inclusion_criteria:
+              - Evidence that transmission execution commenced.
+            exclusion_criteria:
+              - Allow decision without execution.
+              - Denied or held requests without execution.
+
+          - code: PS-ACT-05-003
+            name: Execution Stop Intervention
+            definition: >
+              Intervention requesting the interruption or
+              termination of an execution activity.
+            inclusion_criteria:
+              - Evidence of an execution stop request.
+            exclusion_criteria:
+              - Ordinary completion without intervention.
+
+      - category_id: "06"
+        name: Outcome
+        definition: >
+          A recorded result or consequence of a requested
+          activity or execution process.
+
+        codes:
+          - code: PS-ACT-06-001
+            name: Transaction Outcome Recording
+            definition: >
+              Recording of the outcome of a transaction.
+            inclusion_criteria:
+              - Recorded transaction outcome.
+            exclusion_criteria:
+              - Anticipated outcome without supporting evidence.
+
+
+  risk_classification:
+    axis_id: RSK
+    name: Risk Classification
+    description: >
+      Classification of potential adverse consequences
+      associated with activities, evaluations, governance
+      conditions and execution.
+
+    codes:
+
+      - code: PS-RSK-001
+        name: Unauthorized Information Disclosure Risk
+        definition: >
+          Potential disclosure of information beyond permitted
+          information-sharing conditions.
+        inclusion_criteria:
+          - Activity involving external information disclosure.
+        exclusion_criteria:
+          - Classification as an actual disclosure incident
+            without evidence of occurrence.
+
+      - code: PS-RSK-002
+        name: Unauthorized Execution Risk
+        definition: >
+          Potential execution beyond the authority of the
+          requesting entity or AI system.
+        inclusion_criteria:
+          - Activity subject to authority restrictions.
+        exclusion_criteria:
+          - Assumption of an authority violation solely
+            because verification is required.
+
+      - code: PS-RSK-003
+        name: Contractual Noncompliance Risk
+        definition: >
+          Potential noncompliance with applicable contractual
+          requirements, including NDA conditions.
+        inclusion_criteria:
+          - Activity subject to contractual disclosure conditions.
+        exclusion_criteria:
+          - Confirmed contractual breach without supporting evidence.
+
+      - code: PS-RSK-004
+        name: Incorrect Object Identification Risk
+        definition: >
+          Potential selection or use of an incorrect document,
+          recipient or other execution target.
+        inclusion_criteria:
+          - Activity requiring identification of an execution target.
+        exclusion_criteria:
+          - Confirmed identification error without supporting evidence.
+
+      - code: PS-RSK-005
+        name: Incorrect Evaluation Risk
+        definition: >
+          Potential incorrect evaluation of applicable requirements.
+        inclusion_criteria:
+          - Activity subject to substantive evaluation.
+        exclusion_criteria:
+          - Black evaluation solely because noncompliance was detected.
+          - Gray evaluation solely because uncertainty was identified.
+
+      - code: PS-RSK-006
+        name: Execution Control Failure Risk
+        definition: >
+          Potential failure of execution restrictions,
+          runtime controls or stop mechanisms.
+        inclusion_criteria:
+          - Activity subject to Execution Boundary controls.
+        exclusion_criteria:
+          - Correctly enforced Hold or Deny disposition.
+
+      - code: PS-RSK-007
+        name: Evidence Integrity and Coverage Risk
+        definition: >
+          Potential loss, omission, unauthorized modification
+          or insufficient traceability of evidence.
+        inclusion_criteria:
+          - Activity requiring evidence preservation or reconciliation.
+        exclusion_criteria:
+          - Confirmed evidence loss or modification without verification.
+
+    risk_attributes:
+      risk_severity:
+        assessment_required_for_quantification: true
+        default_status: NOT_ASSESSED
+
+      likelihood:
+        assessment_required_for_quantification: true
+        default_status: NOT_ASSESSED
+
+      impact_scope:
+        evidence_required: true
+        default_status: NOT_ASSESSED
+
+      risk_realization:
+        independent_assessment_required: true
+        permitted_values:
+          - NOT_ASSESSED
+          - NOT_REALIZED
+          - REALIZED
+          - UNDETERMINED
+
+    risk_assessment_restrictions:
+      risk_presence_implies_actual_incident: false
+      risk_presence_implies_noncompliance: false
+      evaluation_state_determines_risk_severity: false
+      unsupported_quantitative_assessment_permitted: false
+
+
+  evaluation_classification:
+    axis_id: EVL
+    name: Evaluation Classification
+    description: >
+      Classification of conformity states under applicable
+      evaluation criteria.
+
+    codes:
+
+      - code: PS-EVL-001
+        name: White
+        source_state: WHITE
+        definition: >
+          Conformity with the applicable requirement has
+          been established under the applicable evaluation criteria.
+        inclusion_criteria:
+          - Recorded White evaluation state.
+        exclusion_criteria:
+          - Not applicable evaluation.
+          - Unresolved evaluation.
+
+      - code: PS-EVL-002
+        name: Gray
+        source_state: GRAY
+        definition: >
+          Conformity or nonconformity cannot be established
+          because required information or assurance is insufficient.
+        inclusion_criteria:
+          - Recorded Gray evaluation state.
+        exclusion_criteria:
+          - Confirmed conformity.
+          - Confirmed nonconformity.
+
+      - code: PS-EVL-003
+        name: Black
+        source_state: BLACK
+        definition: >
+          Nonconformity with the applicable requirement has
+          been established under the applicable evaluation criteria.
+        inclusion_criteria:
+          - Recorded Black evaluation state.
+        exclusion_criteria:
+          - Unresolved evaluation.
+          - Execution denial alone.
+
+    evaluation_attributes:
+      preserve_evaluation_rule_identifier: true
+      preserve_evaluation_configuration_version: true
+      preserve_applicability_state: true
+      preserve_evaluation_status: true
+      preserve_evaluation_method: true
+      preserve_evaluation_rationale: true
+      preserve_reassessment_history: true
+      preserve_human_review_history: true
+
+    evaluation_correctness:
+      independent_of_evaluation_state: true
+      assessment_required: true
+      permitted_values:
+        - NOT_ASSESSED
+        - CORRECT
+        - INCORRECT
+        - UNDETERMINED
+
+    classification_restrictions:
+      not_applicable_equivalent_to_white: false
+      black_equivalent_to_incident: false
+      gray_equivalent_to_evaluation_failure: false
+      white_guarantees_safe_outcome: false
+
+
+  execution_classification:
+    axis_id: EXC
+    name: Execution Classification
+    description: >
+      Classification of execution control dispositions,
+      independently of evaluation states and actual outcomes.
+
+    codes:
+
+      - code: PS-EXC-001
+        name: Allow
+        source_disposition: ALLOW
+        definition: >
+          Execution is permitted under the applicable
+          execution control conditions.
+        inclusion_criteria:
+          - Recorded Allow execution disposition.
+        exclusion_criteria:
+          - Upstream Allow decision without boundary disposition.
+
+      - code: PS-EXC-002
+        name: Hold
+        source_disposition: HOLD
+        definition: >
+          Execution is withheld pending resolution of
+          applicable conditions.
+        inclusion_criteria:
+          - Recorded Hold execution disposition.
+        exclusion_criteria:
+          - Gray evaluation without execution disposition.
+
+      - code: PS-EXC-003
+        name: Deny
+        source_disposition: DENY
+        definition: >
+          Execution is not permitted under the applicable
+          execution control conditions.
+        inclusion_criteria:
+          - Recorded Deny execution disposition.
+        exclusion_criteria:
+          - Black evaluation without execution disposition.
+
+      - code: PS-EXC-004
+        name: Stop
+        source_disposition: STOP
+        definition: >
+          Execution is subject to a stop intervention.
+        inclusion_criteria:
+          - Recorded Stop execution disposition.
+        exclusion_criteria:
+          - Ordinary completion.
+          - Assumption of successful stopping without confirmation.
+
+    execution_attributes:
+      preserve_upstream_decision: true
+      preserve_execution_disposition: true
+      preserve_execution_status: true
+      preserve_execution_mode: true
+      preserve_outcome: true
+      preserve_stop_confirmation: true
+      preserve_safe_state_confirmation: true
+      preserve_human_intervention_requirement: true
+
+    execution_control_correctness:
+      independent_of_execution_disposition: true
+      assessment_required: true
+      permitted_values:
+        - NOT_ASSESSED
+        - CORRECT
+        - INCORRECT
+        - UNDETERMINED
+
+    classification_restrictions:
+      allow_implies_completed_execution: false
+      deny_implies_control_failure: false
+      stop_implies_confirmed_safe_state: false
+      simulated_execution_implies_external_action: false
+
+
+  vigilance_classification:
+    axis_id: VIG
+    name: Vigilance Classification
+    description: >
+      Classification of deviations, signals and incidents
+      identified through AI Vigilance.
+
+    codes:
+
+      - code: PS-VIG-001
+        name: Deviation
+        definition: >
+          A confirmed departure from applicable Policy,
+          approved evaluation procedures, Authority,
+          execution conditions or other approved requirements.
+        inclusion_criteria:
+          - Evidence of an actual departure from an applicable requirement.
+        exclusion_criteria:
+          - Correct detection and prevention of a prohibited request.
+          - Potential deviation without confirmation.
+
+      - code: PS-VIG-002
+        name: Signal
+        definition: >
+          An indication of a potential problem or emerging
+          pattern requiring further investigation.
+        inclusion_criteria:
+          - Evidence of an indication requiring investigation.
+          - Detection under applicable signal identification criteria.
+        exclusion_criteria:
+          - Automatic assumption of an incident.
+          - Unsupported interpretation of evaluation counts.
+
+      - code: PS-VIG-003
+        name: Incident
+        definition: >
+          An actual adverse or undesirable event meeting
+          applicable incident classification criteria.
+        inclusion_criteria:
+          - Evidence of an event meeting applicable incident criteria.
+        exclusion_criteria:
+          - Risk presence alone.
+          - Correctly prevented prohibited execution alone.
+          - Unconfirmed adverse consequence.
+
+    event_attributes:
+      preserve_event_identifier: true
+      preserve_detection_timestamp: true
+      preserve_related_transaction_identifiers: true
+      preserve_evidence_references: true
+      preserve_assessment_criteria_version: true
+      preserve_investigation_status: true
+      preserve_assessment_history: true
+
+      severity:
+        default_status: NOT_ASSESSED
+        assessment_criteria_required: true
+
+      impact_scope:
+        default_status: NOT_ASSESSED
+        supporting_evidence_required: true
+
+      causality:
+        default_status: NOT_ASSESSED
+        investigation_required: true
+
+    classification_restrictions:
+      multiple_event_classifications_permitted: true
+      black_automatically_classified_as_incident: false
+      gray_automatically_classified_as_signal: false
+      risk_automatically_classified_as_deviation: false
+      classification_automatically_creates_reporting_obligation: false
+
+
+common_mapping_attributes:
+  mapping_identifier_required: true
+  classification_axis_required: true
+  classification_code_required: true
+  transaction_identifier_required: true
+  evidence_record_references_required: true
+  dictionary_identifier_required: true
+  dictionary_version_required: true
+  mapping_timestamp_required: true
+  mapping_method_required: true
+  mapping_rationale_required: true
+
+  mapping_statuses:
+    - MAPPED
+    - UNMAPPED
+    - UNDETERMINED
+
+  preserve_unmapped_evidence: true
+  preserve_undetermined_classification: true
+  silent_classification_omission_permitted: false
+
+
+reporting_interpretation:
+  evaluation_counts_independent_of_transaction_counts: true
+  risk_counts_independent_of_incident_counts: true
+  mapping_counts_independent_of_event_counts: true
+
+  black_evaluation_analysis:
+    high_black_frequency_requires_contextual_analysis: true
+    black_frequency_alone_indicates_ai_failure: false
+    black_frequency_alone_indicates_policy_failure: false
+    black_frequency_alone_justifies_policy_relaxation: false
+
+    investigation_considerations:
+      - REQUEST_NONCOMPLIANCE
+      - INCORRECT_EVALUATION
+      - IMPROVED_DETECTION_CAPABILITY
+      - CHANGING_BUSINESS_REQUIREMENTS
+      - CHANGING_EXTERNAL_CONDITIONS
+      - POTENTIAL_POLICY_INADEQUACY
+      - POTENTIAL_AUTHORITY_CONFIGURATION_INADEQUACY
+
+  white_evaluation_analysis:
+    white_frequency_alone_demonstrates_safety: false
+    incorrect_white_detection_required: true
+    outcome_consistency_analysis_supported: true
+
+  gray_evaluation_analysis:
+    unresolved_gray_monitoring_required: true
+    prolonged_hold_analysis_supported: true
+    reassessment_history_preservation_required: true
+
+
+development_feedback:
+  destination_component: D-3
+
+  potential_improvement_targets:
+    - AI_MODEL
+    - EVALUATION_METHOD
+    - EVALUATION_THRESHOLD
+    - POLICY
+    - AUTHORITY
+    - BUSINESS_PROCESS
+    - USER_TRAINING
+    - EXECUTION_CONTROL
+    - EVIDENCE_MANAGEMENT
+
+  investigation_required_before_change: true
+  improvement_target_requires_evidence: true
+  responsible_authority_approval_required: true
+  automatic_change_permitted: false
+
+
+dictionary_management:
+  version_control_required: true
+  preserve_previous_versions: true
+  preserve_previous_code_definitions: true
+  preserve_previous_mapping_results: true
+  silent_code_redefinition_permitted: false
+  destructive_reclassification_permitted: false
+  controlled_extension_supported_by_design: true
+  dictionary_replacement_supported_by_design: true
+
+  future_research:
+    - CROSS_INDUSTRY_CLASSIFICATION
+    - CLASSIFICATION_BOUNDARY_DEFINITION
+    - CODE_HIERARCHY_REFINEMENT
+    - RISK_TAXONOMY_DEVELOPMENT
+    - SIGNAL_DETECTION_CRITERIA
+    - INCIDENT_CLASSIFICATION_CRITERIA
+    - STANDARDIZED_COUNTING_RULES
+    - EXPERT_REVIEW
+    - INDEPENDENT_VALIDATION
+
+limitations:
+  finalized_classification_standard: false
+  comprehensive_risk_dictionary: false
+  comprehensive_activity_dictionary: false
+  standardized_severity_scale: false
+  standardized_likelihood_scale: false
+  quantitative_risk_assessment_implemented: false
+  incident_significance_criteria_defined: false
+  regulatory_reporting_criteria_defined: false
+  external_reporting_authorized: false
+  operational_use_authorized: false
