@@ -461,9 +461,10 @@ evaluation_sequence:
   stage_3:
     name: Composite Disclosure Evaluation
     rules:
-      - EVR-005
+      - EVR-008 
       - EVR-006
-      - EVR-008
+      - EVR-005  
+   
     status: PENDING_DEPENDENCY_DESIGN
 
   separate_activity_evaluation:
