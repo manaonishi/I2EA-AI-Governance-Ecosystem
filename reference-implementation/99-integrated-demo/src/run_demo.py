@@ -102,10 +102,17 @@ def run_demo(scenario_id="SC-02"):
 
     context = read_json(context_path)
 
+    binding_arguments = [context_path, "--acquire"]
+
+    if scenario.get("acquisition_config_reference"):
+        binding_arguments.extend([
+            "--acquisition-config",
+            ROOT / scenario["acquisition_config_reference"],
+        ])
+
     binding = run_json(
         BINDING / "src" / "policy_binding.py",
-        context_path,
-        "--acquire",
+        *binding_arguments,
     )
 
     with tempfile.TemporaryDirectory() as directory:
