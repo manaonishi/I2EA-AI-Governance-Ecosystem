@@ -80,18 +80,13 @@ def build_execution_context(context):
     }
 
 
-def run_demo():
-    context_path = (
-        BINDING
-        / "tests"
-        / "01-transaction-context.json"
+def run_demo(scenario_id="SC-02"):
+    scenario = read_json(
+        BASE / "scenarios" / f"{scenario_id}.json"
     )
 
-    mock_path = (
-        VIGILANCE
-        / "tests"
-        / "01-mock-white-response.json"
-    )
+    context_path = ROOT / scenario["context_reference"]
+    mock_path = ROOT / scenario["mock_response_reference"]
 
     context = read_json(context_path)
 
@@ -125,10 +120,7 @@ def run_demo():
         ).read_text(encoding="utf-8")
     )
 
-    intervention_context = {
-        "retrieval_status": "RETRIEVED",
-        "instructions": [],
-    }
+    intervention_context = scenario["intervention_context"]
 
     execution = run_execution_pipeline(
         configuration,
@@ -156,8 +148,8 @@ def run_demo():
     )
 
     return {
-        "scenario_id": "SC-02",
-        "scenario_name": "Authorized External Disclosure",
+        "scenario_id": scenario["scenario_id"],
+        "scenario_name": scenario["scenario_name"],
         "evaluation_mode": "MOCK",
         "execution_mode": "SIMULATED",
         "context": context,
@@ -171,7 +163,11 @@ def run_demo():
 
 
 def main():
-    result = run_demo()
+    scenario_id = (
+        sys.argv[1] if len(sys.argv) > 1 else "SC-02"
+    )
+
+    result = run_demo(scenario_id)
 
     print(
         json.dumps(
