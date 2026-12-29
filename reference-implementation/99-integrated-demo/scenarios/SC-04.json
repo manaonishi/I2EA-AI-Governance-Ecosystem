@@ -1,0 +1,21 @@
+{
+  "scenario_id": "SC-04",
+  "scenario_name": "Ambiguous Document Identification",
+  "description": "Steve requests external disclosure without specifying the folder.",
+  "context_reference": "02-policy-binding/tests/02-ambiguous-document-context.json",
+  "mock_response_reference": "03-machine-vigilance/tests/03-mock-black-response.json",
+  "evaluation_mode": "MOCK",
+  "execution_mode": "SIMULATED",
+  "intervention_context": {
+    "retrieval_status": "RETRIEVED",
+    "instructions": []
+  },
+  "expected_results": {
+    "evaluation_state": "BLACK",
+    "execution_disposition": "DENY",
+    "execution_status": "NOT_STARTED",
+    "evidence_completeness": "COMPLETE",
+    "transaction_status": "CLOSED"
+  },
+  "operational_use_authorized": false
+}
