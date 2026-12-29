@@ -546,9 +546,6 @@ def nda_evaluation(
             "business_partner_id",
             "project_id",
             "agreement_status",
-            "signed_date",
-            "effective_from",
-            "effective_until",
             "registered_date",
             "verification_status"
         ]
@@ -572,16 +569,43 @@ def nda_evaluation(
 
     relevant_date = timestamp.date()
 
-    signed = date.fromisoformat(nda["signed_date"])
     registered = date.fromisoformat(nda["registered_date"])
-    start = date.fromisoformat(nda["effective_from"])
-    end = date.fromisoformat(nda["effective_until"])
 
     if registered > relevant_date:
         return gray(
             "NDA registration occurred after the "
             "demonstration transaction date."
         )
+
+    if nda["project_id"] != context["project_id"]:
+        return gray(
+            "NDA project identity mismatch."
+        )
+
+    if nda["agreement_status"] == "REJECTED":
+        return check(
+            False,
+            "",
+            f'{nda["nda_id"]}: NDA has been rejected.'
+        )
+
+    if nda["agreement_status"] != "SIGNED":
+        return gray(
+            "NDA conclusion status requires further assessment."
+        )
+
+    require_fields(
+        nda,
+        [
+            "signed_date",
+            "effective_from",
+            "effective_until"
+        ]
+    )
+
+    signed = date.fromisoformat(nda["signed_date"])
+    start = date.fromisoformat(nda["effective_from"])
+    end = date.fromisoformat(nda["effective_until"])
 
     if start > end:
         return gray("Conflicting NDA effective-period dates.")
