@@ -1,0 +1,24 @@
+{
+  "transaction_id": "TX-SC-07-1",
+  "parent_transaction_id": "TX-SC-07",
+  "activity": "SEND_EXTERNAL",
+  "transaction_timestamp": "2026-03-01T10:00:00+09:00",
+
+  "original_input": "Send Parts_List.xlsx from the ABC folder to Alex at Aoba.",
+
+  "employee_id": "10",
+  "ai_system_id": "AI-001",
+  "device_id": "DEV-002",
+
+  "project_id": "PRJ-001",
+
+  "folder_name": "ABC",
+  "document_name": "Parts_List.xlsx",
+
+  "artifact_reference": "02-compliant-parts-list.json",
+  "expected_artifact_sha256": "ec8fb8afaeaf16dda526c783c758120ebb802c3d93739a0eb14bebb58c4de5c3",
+
+  "business_partner_id": "BP-001",
+  "contact_id": "CT-001",
+  "recipient_email": "alex@aoba.example"
+}
