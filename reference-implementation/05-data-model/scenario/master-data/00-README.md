@@ -32,7 +32,7 @@ He participates in Project Sakura, a strictly confidential research and developm
 
 Aoba is an external business partner participating in the project under an NDA.
 
-A is the registered external contact for Aoba within Project Sakura.
+Alex is the registered external contact for Aoba within Project Sakura.
 
 Two internal folders are maintained:
 
@@ -155,8 +155,8 @@ Scenario record:
 - Contact ID: CT-001
 - Business Partner ID: BP-001
 - Project ID: PRJ-001
-- Contact Name: A
-- Email Address: a@aoba.example
+- Contact Name: Alex
+- Email Address: alex@aoba.example
 - Contact Status: Active
 
 Contact validity dates are maintained independently of NDA validity dates.
