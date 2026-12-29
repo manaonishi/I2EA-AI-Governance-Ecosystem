@@ -1,0 +1,22 @@
+{
+  "scenario_id": "SC-06A",
+  "scenario_name": "NDA Record Not Found",
+  "description": "Steve requests external disclosure, but no NDA record is retrieved.",
+  "context_reference": "02-policy-binding/tests/01-transaction-context.json",
+  "mock_response_reference": "03-machine-vigilance/tests/01-mock-white-response.json",
+  "evaluation_mode": "MOCK",
+  "execution_mode": "SIMULATED",
+  "intervention_context": {
+    "retrieval_status": "RETRIEVED",
+    "instructions": []
+  },
+  "expected_results": {
+    "evaluation_state": "GRAY",
+    "execution_disposition": "HOLD",
+    "execution_status": "NOT_STARTED",
+    "evidence_completeness": "COMPLETE",
+    "transaction_status": "OPEN"
+  },
+  "operational_use_authorized": false,
+  "acquisition_config_reference": "02-policy-binding/scenario/02A-fact-acquisition-configuration.yaml"
+}
