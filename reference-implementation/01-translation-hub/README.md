@@ -26,9 +26,9 @@ the selected risks.
 
 ### 4. Repository Check
 
-Determine whether the selected policy has already
-been translated into a machine-readable representation
-and whether the registered version remains current.
+Determine whether an approved machine-readable
+representation of the selected policy already exists
+and whether its registered version remains current.
 
 ### 5. Machine-Readable Translation
 
@@ -42,15 +42,38 @@ Maintain the correspondence between:
 - Policy Purpose
 - Machine-readable Policy Tag Set
 
-### 6. Repository Registration and Reuse
+### 6. Human Review and Approval
 
-Register the machine-readable representation in
-the repository together with its corresponding
-policy and version information.
+An authorized human reviewer must verify the
+consistency between:
 
-Once registered, the representation can be reused
-without repeated translation until the corresponding
-policy is updated.
+- Human-readable Policy
+- Policy Purpose
+- Machine-readable Policy Tag Set
+
+The machine-readable representation must be
+approved before registration for operational reuse.
+
+If approval is not granted, the representation
+must be returned for revision and subsequent review.
+
+Unapproved representations must not be used
+as approved governance information.
+
+### 7. Repository Registration and Reuse
+
+Register the approved machine-readable representation
+in the repository together with its corresponding
+policy, version, and approval information.
+
+Once registered, the approved representation can
+be reused without repeated translation, provided
+that the corresponding policy remains current
+and the approval remains valid.
+
+Any modification to the machine-readable
+representation requires renewed human review
+and approval.
 
 ## Integration
 
