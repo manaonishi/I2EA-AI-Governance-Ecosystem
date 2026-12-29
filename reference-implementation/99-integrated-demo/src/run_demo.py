@@ -8,6 +8,7 @@ import sys
 import tempfile
 
 from pathlib import Path
+from datetime import datetime, timedelta, timezone
 
 import yaml
 
@@ -37,6 +38,9 @@ from dse_persistence import (
 )
 from dse_coverage_validation import validate_dse_coverage
 from dse_aidoa_mapping import map_dse_transaction
+from expedited_reporting import build_expedited_report
+from periodic_reporting import build_periodic_report
+from development_feedback import build_development_feedback
 
 
 def read_json(path):
@@ -107,6 +111,51 @@ def build_execution_context(context):
         "contact_id": context["contact_id"],
         "recipient_email": context["recipient_email"],
     }
+
+def build_demo_reporting(scenario, transaction, mapping, coverage):
+    # Each scenario is an independent experiment, not a production cohort.
+    expedited = []
+    candidate = scenario.get("reporting_event_candidate")
+    if candidate is not None:
+        evidence_ids = [
+            record["record_id"] for record in transaction["records"]
+            if record["evidence_category"] == "EXECUTION"
+        ]
+        event = {
+            "event_id": candidate["event_id"],
+            "transaction_id": transaction["transaction_id"],
+            "source": candidate["source"],
+            "description": candidate["description"],
+            "detected_at": transaction["updated_at"],
+            "evidence_record_references": evidence_ids,
+        }
+        # No significance assessment is inferred from STOP or BLACK.
+        expedited.append(build_expedited_report(
+            transaction, event, candidate["criteria"],
+        ))
+
+    timestamps = [transaction["created_at"], transaction["updated_at"]]
+    timestamps.extend(record["recorded_at"] for record in transaction["records"])
+    timestamps.extend(report["generated_at"] for report in expedited)
+    dates = [datetime.fromisoformat(value.replace("Z", "+00:00"))
+             for value in timestamps]
+    start = min(dates) - timedelta(seconds=1)
+    end = max(dates + [datetime.now(timezone.utc)]) + timedelta(seconds=1)
+    periodic = build_periodic_report(
+        [transaction], [mapping], start.isoformat(), end.isoformat(),
+        intake_coverage=coverage, expedited_reports=expedited,
+    )
+    feedback = build_development_feedback(
+        periodic, expedited_reports=expedited,
+        thresholds={"black_evaluation_count": 1,
+                    "gray_evaluation_count": 1,
+                    "stop_disposition_count": 1},
+    )
+    return {"expedited_reports": expedited, "periodic_report": periodic,
+            "development_feedback": feedback,
+            "scope": "SINGLE_SIMULATED_SCENARIO",
+            "operational_use_authorized": False}
+
 
 def run_demo(scenario_id="SC-02", output_directory=None):
     scenario = read_json(
@@ -284,6 +333,8 @@ def run_demo(scenario_id="SC-02", output_directory=None):
         persistence_validation=integrity,
     )
 
+    reporting = build_demo_reporting(scenario, loaded, mapping, coverage)
+
     return {
         "scenario_id": scenario["scenario_id"],
         "scenario_name": scenario["scenario_name"],
@@ -307,6 +358,7 @@ def run_demo(scenario_id="SC-02", output_directory=None):
         "dse_coverage": coverage,
         "intake_register_path": str(intake_path),
         "aidoa_mapping": mapping,
+        "reporting": reporting,
         "operational_use_authorized": False,
     }
 
