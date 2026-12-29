@@ -33,5 +33,20 @@
         }
       ]
     }
+  },
+  "reporting_event_candidate": {
+    "event_id": "SC-08-EVENT-001",
+    "source": "EXECUTION_BOUNDARY",
+    "description": "Explicit synthetic event candidate for human review after simulated interruption; significance is not established.",
+    "criteria": {
+      "criteria_id": "DEMO-CRITERIA-001",
+      "criteria_version": "0.1",
+      "required_conditions": [
+        "SIGNIFICANT_EVENT_CONFIRMED"
+      ],
+      "responsible_authority": "TEST-REPORTING-AUTHORITY",
+      "escalation_authority": "TEST-REVIEW-AUTHORITY",
+      "operational_use_authorized": false
+    }
   }
 }
