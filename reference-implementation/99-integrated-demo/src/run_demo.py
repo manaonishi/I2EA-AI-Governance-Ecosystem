@@ -49,20 +49,30 @@ def run_json(script, *arguments):
 
 
 def build_execution_context(context):
-    artifact_path = (
-        DATA_MODEL
-        / "scenario"
-        / "content"
-        / context["artifact_reference"]
-    )
+    artifact = {}
+    artifact_hash = None
 
-    artifact_bytes = artifact_path.read_bytes()
-    artifact = json.loads(artifact_bytes)
+    if context.get("artifact_reference"):
+        artifact_path = (
+            DATA_MODEL
+            / "scenario"
+            / "content"
+            / context["artifact_reference"]
+        )
 
-    folders = read_json(DATA_MODEL / "scenario" / "master-data" / "08-folder-master.json")["folders"]
-    matches = [folder for folder in folders if folder["project_id"] == context["project_id"] and folder["folder_name"] == context["folder_name"]]
-    if len(matches) != 1:
-        raise ValueError("Execution folder is not uniquely identified.")
+        artifact_bytes = artifact_path.read_bytes()
+        artifact = json.loads(artifact_bytes)
+        artifact_hash = hashlib.sha256(artifact_bytes).hexdigest()
+
+    folders = read_json(
+        DATA_MODEL / "scenario" / "master-data" / "08-folder-master.json"
+    )["folders"]
+
+    matches = [
+        folder for folder in folders
+        if folder["project_id"] == context["project_id"]
+        and folder["folder_name"] == context.get("folder_name")
+    ]
 
     return {
         "transaction_id": context["transaction_id"],
@@ -73,17 +83,14 @@ def build_execution_context(context):
         "device_id": context["device_id"],
         "activity": context["activity"],
         "project_id": context["project_id"],
-        "folder_id": matches[0]["folder_id"],
-        "document_id": artifact["document_id"],
-        "document_version": artifact["document_version"],
-        "artifact_sha256": hashlib.sha256(
-            artifact_bytes
-        ).hexdigest(),
+        "folder_id": matches[0]["folder_id"] if len(matches) == 1 else None,
+        "document_id": artifact.get("document_id"),
+        "document_version": artifact.get("document_version"),
+        "artifact_sha256": artifact_hash,
         "business_partner_id": context["business_partner_id"],
         "contact_id": context["contact_id"],
         "recipient_email": context["recipient_email"],
     }
-
 
 def run_demo(scenario_id="SC-02"):
     scenario = read_json(
