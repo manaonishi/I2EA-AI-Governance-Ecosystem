@@ -59,6 +59,11 @@ def build_execution_context(context):
     artifact_bytes = artifact_path.read_bytes()
     artifact = json.loads(artifact_bytes)
 
+    folders = read_json(DATA_MODEL / "scenario" / "master-data" / "08-folder-master.json")["folders"]
+    matches = [folder for folder in folders if folder["project_id"] == context["project_id"] and folder["folder_name"] == context["folder_name"]]
+    if len(matches) != 1:
+        raise ValueError("Execution folder is not uniquely identified.")
+
     return {
         "transaction_id": context["transaction_id"],
         "employee_id": context["employee_id"],
@@ -68,7 +73,7 @@ def build_execution_context(context):
         "device_id": context["device_id"],
         "activity": context["activity"],
         "project_id": context["project_id"],
-        "folder_id": "FLD-002",
+        "folder_id": matches[0]["folder_id"],
         "document_id": artifact["document_id"],
         "document_version": artifact["document_version"],
         "artifact_sha256": hashlib.sha256(
