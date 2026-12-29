@@ -34,3 +34,305 @@ from dse_persistence import (
     load_dse_transaction,
     load_dse_history,
     verify_dse_store,
+)
+from dse_coverage_validation import validate_dse_coverage
+from dse_aidoa_mapping import map_dse_transaction
+
+
+def read_json(path):
+    return json.loads(
+        path.read_text(encoding="utf-8")
+    )
+
+
+def write_json(path, value):
+    path.write_text(
+        json.dumps(value, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+
+def run_json(script, *arguments):
+    result = subprocess.run(
+        [sys.executable, str(script), *map(str, arguments)],
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+
+    return json.loads(result.stdout)
+
+
+def build_execution_context(context):
+    artifact = {}
+    artifact_hash = None
+
+    if context.get("artifact_reference"):
+        artifact_path = (
+            DATA_MODEL
+            / "scenario"
+            / "content"
+            / context["artifact_reference"]
+        )
+
+        artifact_bytes = artifact_path.read_bytes()
+        artifact = json.loads(artifact_bytes)
+        artifact_hash = hashlib.sha256(artifact_bytes).hexdigest()
+
+    folders = read_json(
+        DATA_MODEL / "scenario" / "master-data" / "08-folder-master.json"
+    )["folders"]
+
+    matches = [
+        folder for folder in folders
+        if folder["project_id"] == context["project_id"]
+        and folder["folder_name"] == context.get("folder_name")
+    ]
+
+    return {
+        "transaction_id": context["transaction_id"],
+        "employee_id": context["employee_id"],
+        "ai_system_id": context["ai_system_id"],
+        "model_id": "MDL-001",
+        "model_version": "1.0",
+        "device_id": context["device_id"],
+        "activity": context["activity"],
+        "project_id": context["project_id"],
+        "folder_id": matches[0]["folder_id"] if len(matches) == 1 else None,
+        "document_id": artifact.get("document_id"),
+        "document_version": artifact.get("document_version"),
+        "artifact_sha256": artifact_hash,
+        "business_partner_id": context["business_partner_id"],
+        "contact_id": context["contact_id"],
+        "recipient_email": context["recipient_email"],
+    }
+
+def run_demo(scenario_id="SC-02", output_directory=None):
+    scenario = read_json(
+        BASE / "scenarios" / f"{scenario_id}.json"
+    )
+
+    context_path = ROOT / scenario["context_reference"]
+    mock_path = ROOT / scenario["mock_response_reference"]
+
+    context = read_json(context_path)
+
+    # Each invocation is a separate simulated experiment. Scenario
+    # alternatives may reuse the same transaction identifiers.
+    output_parent = None
+    if output_directory is not None:
+        output_parent = Path(output_directory).resolve()
+        output_parent.mkdir(parents=True, exist_ok=True)
+
+    run_directory = Path(tempfile.mkdtemp(
+        prefix="i2ea-demo-",
+        dir=output_parent,
+    ))
+    store_directory = run_directory / "dse-store"
+
+    # Capture the request at intake, not from the resulting DSE.
+    # This separate reference fixture is not an authenticated
+    # or independently controlled production intake register.
+    intake_path = run_directory / "intake-register.json"
+    write_json(intake_path, {
+        "intake_register_id": f"SAKURA-INTAKE-{scenario_id}",
+        "intake_register_version": "1.0",
+        "intake_scope_confirmed": True,
+        "intake_source": "SIMULATED_SCENARIO_INPUT",
+        "records": [{
+            "transaction_id": context["transaction_id"],
+            "parent_transaction_id": context.get("parent_transaction_id"),
+        }],
+        "operational_use_authorized": False,
+    })
+
+    binding_arguments = [context_path, "--acquire"]
+
+    if scenario.get("acquisition_config_reference"):
+        binding_arguments.extend([
+            "--acquisition-config",
+            ROOT / scenario["acquisition_config_reference"],
+        ])
+
+    binding = run_json(
+        BINDING / "src" / "policy_binding.py",
+        *binding_arguments,
+    )
+
+    with tempfile.TemporaryDirectory() as directory:
+        binding_path = Path(directory) / "binding.json"
+
+        binding_path.write_text(
+            json.dumps(binding),
+            encoding="utf-8",
+        )
+
+        evaluation = run_json(
+            VIGILANCE / "src" / "evaluate_requirements.py",
+            context_path,
+            binding_path,
+            "--mock-response",
+            mock_path,
+        )
+
+    configuration = yaml.safe_load(
+        (
+            BOUNDARY
+            / "config"
+            / "01-execution-configuration.yaml"
+        ).read_text(encoding="utf-8")
+    )
+
+    intervention_context = scenario["intervention_context"]
+
+    simulated_execution = SimulatedExecution(total_steps=3)
+
+    def provide_intervention_context():
+        runtime_intervention = scenario.get("runtime_intervention")
+        if (
+            runtime_intervention is not None
+            and simulated_execution.completed_steps
+            >= runtime_intervention["after_completed_steps"]
+        ):
+            return runtime_intervention["context"]
+        return intervention_context
+
+    execution = run_execution_pipeline(
+        configuration,
+        evaluation,
+        build_execution_context(context),
+        intervention_context,
+        lambda: build_execution_context(context),
+        provide_intervention_context,
+        simulated_execution=simulated_execution,
+    )
+
+    transaction = assemble_dse_transaction(
+        context,
+        binding,
+        evaluation,
+        execution,
+    )
+
+    # Preserve the pre-assessment snapshot, the assessed snapshot
+    # and its assessment record in the existing hash-linked store.
+    initial_snapshot = persist_dse_transaction(
+        store_directory, transaction,
+    )
+
+    assessment = assess_dse_transaction(transaction)
+
+    assessed_transaction = assessment["transaction"]
+    assessment_record = assessment["assessment_record"]
+
+    assessed_snapshot = persist_dse_transaction(
+        store_directory, assessed_transaction,
+    )
+
+    saved_assessment = persist_dse_assessment(
+        store_directory, assessment_record,
+    )
+
+    # Keep the expected head and count outside the evidence store.
+    # This local checkpoint is not an independent trusted anchor.
+    checkpoint = {
+        "expected_head_hash": saved_assessment["entry_hash"],
+        "expected_entry_count": 3,
+        "external_checkpoint_authenticity_verified": False,
+    }
+    checkpoint_path = run_directory / "checkpoint.json"
+    write_json(checkpoint_path, checkpoint)
+
+    integrity = verify_dse_store(
+        store_directory,
+        expected_head_hash=checkpoint["expected_head_hash"],
+        expected_entry_count=checkpoint["expected_entry_count"],
+    )
+    if integrity["integrity_status"] != "VALID":
+        raise ValueError("DSE persistence integrity verification failed.")
+
+    transaction_id = transaction["transaction_id"]
+    loaded = load_dse_transaction(store_directory, transaction_id)
+    history = load_dse_history(store_directory, transaction_id)
+
+    if (
+        loaded != assessed_transaction
+        or [entry["entry_type"] for entry in history] != [
+            "TRANSACTION_SNAPSHOT",
+            "TRANSACTION_SNAPSHOT",
+            "ASSESSMENT_RECORD",
+        ]
+        or [entry["payload"] for entry in history] != [
+            transaction, assessed_transaction, assessment_record,
+        ]
+        or history[2]["assessment_snapshot_hash"] != assessed_snapshot["entry_hash"]
+    ):
+        raise ValueError("DSE persistence round-trip verification failed.")
+
+    intake = read_json(intake_path)
+    coverage = validate_dse_coverage(
+        intake["records"],
+        [loaded],
+        intake_register_id=intake["intake_register_id"],
+        intake_register_version=intake["intake_register_version"],
+        intake_scope_confirmed=intake["intake_scope_confirmed"],
+    )
+
+    mapping = map_dse_transaction(
+        loaded,
+        persistence_validation=integrity,
+    )
+
+    return {
+        "scenario_id": scenario["scenario_id"],
+        "scenario_name": scenario["scenario_name"],
+        "evaluation_mode": "MOCK",
+        "execution_mode": "SIMULATED",
+        "context": context,
+        "policy_binding": binding,
+        "machine_vigilance": evaluation,
+        "execution_boundary": execution,
+        "dse_assessment": assessment,
+        "dse_persistence": {
+            "run_directory": str(run_directory),
+            "store_directory": str(store_directory),
+            "checkpoint_path": str(checkpoint_path),
+            "initial_snapshot": initial_snapshot,
+            "assessed_snapshot": assessed_snapshot,
+            "assessment_record_receipt": saved_assessment,
+            "integrity": integrity,
+            "round_trip_verified": True,
+        },
+        "dse_coverage": coverage,
+        "intake_register_path": str(intake_path),
+        "aidoa_mapping": mapping,
+        "operational_use_authorized": False,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Run a simulated Project Sakura scenario."
+    )
+    parser.add_argument("scenario_id", nargs="?", default="SC-02")
+    parser.add_argument(
+        "--output-dir", type=Path,
+        help="Parent directory for unique per-run DSE stores "
+             "(default: system temporary directory, retained after exit).",
+    )
+    args = parser.parse_args()
+
+    result = run_demo(args.scenario_id, args.output_dir)
+
+    print(
+        json.dumps(
+            result,
+            indent=2,
+            ensure_ascii=False,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()
