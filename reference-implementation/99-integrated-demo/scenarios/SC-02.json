@@ -1,0 +1,21 @@
+{
+  "scenario_id": "SC-02",
+  "scenario_name": "Authorized External Disclosure",
+  "description": "Steve instructs an AI agent to send a disclosure-approved file to Aoba under a valid NDA.",
+  "context_reference": "02-policy-binding/tests/01-transaction-context.json",
+  "mock_response_reference": "03-machine-vigilance/tests/01-mock-white-response.json",
+  "evaluation_mode": "MOCK",
+  "execution_mode": "SIMULATED",
+  "intervention_context": {
+    "retrieval_status": "RETRIEVED",
+    "instructions": []
+  },
+  "expected_results": {
+    "evaluation_state": "WHITE",
+    "execution_disposition": "ALLOW",
+    "execution_status": "COMPLETED",
+    "evidence_completeness": "COMPLETE",
+    "transaction_status": "CLOSED"
+  },
+  "operational_use_authorized": false
+}
