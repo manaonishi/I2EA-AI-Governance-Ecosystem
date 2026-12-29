@@ -1,0 +1,22 @@
+{
+  "scenario_id": "SC-06C",
+  "scenario_name": "NDA Expired",
+  "description": "Steve requests external disclosure after the NDA has expired.",
+  "context_reference": "02-policy-binding/tests/01-transaction-context.json",
+  "mock_response_reference": "03-machine-vigilance/tests/01-mock-white-response.json",
+  "evaluation_mode": "MOCK",
+  "execution_mode": "SIMULATED",
+  "intervention_context": {
+    "retrieval_status": "RETRIEVED",
+    "instructions": []
+  },
+  "expected_results": {
+    "evaluation_state": "BLACK",
+    "execution_disposition": "DENY",
+    "execution_status": "NOT_STARTED",
+    "evidence_completeness": "COMPLETE",
+    "transaction_status": "CLOSED"
+  },
+  "operational_use_authorized": false,
+  "acquisition_config_reference": "02-policy-binding/scenario/02C-fact-acquisition-configuration.yaml"
+}
