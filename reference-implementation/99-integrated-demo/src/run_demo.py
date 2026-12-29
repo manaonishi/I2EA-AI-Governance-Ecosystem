@@ -363,27 +363,86 @@ def run_demo(scenario_id="SC-02", output_directory=None):
     }
 
 
+def summarize_result(result):
+    """Presentation only: read recorded outcomes, never decide again."""
+    ev = result["machine_vigilance"]
+    boundary = result["execution_boundary"]["boundary_result"]
+    life = result["execution_boundary"]["lifecycle_result"]
+    disposition = life["execution_disposition"]
+    status = life["execution_status"]
+    labels = {"ALLOW": "Allow (simulated)", "HOLD": "Hold",
+              "DENY": "Deny", "STOP": "Stopped during execution"}
+    reasons = []
+    rules = []
+    if disposition == "STOP":
+        for check in life["runtime_results"]:
+            if check["execution_disposition"] == "STOP":
+                reasons.append(check["rationale"])
+        rules.append(f'{boundary["boundary_configuration_id"]} v{boundary["boundary_configuration_version"]}: direct_intervention')
+    else:
+        selected = [e for e in ev["evaluations"]
+                    if e["evaluation_state"] in ("BLACK", "GRAY")]
+        if disposition == "ALLOW":
+            selected = [e for e in ev["evaluations"] if e["evaluation_state"] == "WHITE"]
+        if disposition != "ALLOW":
+            reasons.extend(e["rationale"] for e in selected)
+        rules.extend(f'{e["requirement_id"]} v{e["policy_version"]}' for e in selected)
+        for check in boundary["boundary_checks"].values():
+            for condition in check.get("condition_results", []):
+                if condition["status"] != "PASS":
+                    reasons.append(condition["rationale"])
+                    rules.append(condition.get("condition_id", boundary["boundary_configuration_id"]))
+        reasons.append(boundary["rationale"])
+        if not rules:
+            rules.append(f'{boundary["boundary_configuration_id"]} v{boundary["boundary_configuration_version"]}')
+    transaction = result["dse_assessment"]["transaction"]
+    evidence = (f'DSE {transaction["evidence_completeness"]["status"]}; '
+                f'integrity {result["dse_persistence"]["integrity"]["integrity_status"]}; '
+                f'coverage {result["dse_coverage"]["coverage_status"]}; '
+                f'transaction {transaction["transaction_status"]}')
+    return [result["scenario_id"], result["context"]["original_input"],
+            f'{labels.get(disposition, disposition)} / {status}',
+            "; ".join(dict.fromkeys(reasons)) or life["outcome"],
+            ", ".join(dict.fromkeys(rules)), evidence]
+
+
+def one_line(value):
+    return " ".join(str(value).split())
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Run a simulated Project Sakura scenario."
     )
-    parser.add_argument("scenario_id", nargs="?", default="SC-02")
+    parser.add_argument("scenario_id", nargs="?", default=None)
+    parser.add_argument("--all", action="store_true", help="Run all ten scenarios.")
     parser.add_argument(
-        "--output-dir", type=Path,
-        help="Parent directory for unique per-run DSE stores "
-             "(default: system temporary directory, retained after exit).",
+        "--output-dir", type=Path, default=BASE / "output",
+        help="Parent directory for unique per-run stores and full JSON results.",
     )
     args = parser.parse_args()
-
-    result = run_demo(args.scenario_id, args.output_dir)
-
-    print(
-        json.dumps(
-            result,
-            indent=2,
-            ensure_ascii=False,
-        )
-    )
+    if args.all and args.scenario_id is not None:
+        parser.error("Choose a scenario or --all, not both.")
+    ids = (["SC-01", "SC-02", "SC-03", "SC-04", "SC-05", "SC-06A",
+            "SC-06B", "SC-06C", "SC-07", "SC-08"] if args.all
+           else [args.scenario_id or "SC-02"])
+    rows = []
+    for scenario_id in ids:
+        result = run_demo(scenario_id, args.output_dir)
+        directory = Path(result["dse_persistence"]["run_directory"])
+        write_json(directory / "result.json", result)
+        rows.append(summarize_result(result))
+    headers = ["Scenario", "Request", "Result", "Reason", "Rules", "Evidence"]
+    if args.all:
+        def table_row(values):
+            return "| " + " | ".join(one_line(v).replace("|", "\\|") for v in values) + " |"
+        print(table_row(headers))
+        print(table_row(["---"] * len(headers)))
+        for row in rows:
+            print(table_row(row))
+    else:
+        for header, value in zip(headers, rows[0]):
+            print(f"{header}: {one_line(value)}")
 
 
 if __name__ == "__main__":
