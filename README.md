@@ -47,6 +47,7 @@ and operational scenarios.
 
 | Component | Scope |
 | --- | --- |
+| [00. Governance Configuration](reference-implementation/00-governance-configuration/) | Authorized scope, applicable policies, evaluation configurations, and execution requirements |
 | [01. Translation Hub](reference-implementation/01-translation-hub/) | Policy representation and machine-readable translation |
 | [02. Policy Binding](reference-implementation/02-policy-binding/) | Policy applicability and binding |
 | [03. Machine Vigilance](reference-implementation/03-machine-vigilance/) | Evaluation and operational monitoring |
@@ -54,15 +55,18 @@ and operational scenarios.
 | [05. Data Model](reference-implementation/05-data-model/) | Information exchange, traceability, and Decision-State Evidence (DSE) |
 | [06. Reporting and AIDOA](reference-implementation/06-reporting-aidoa/) | Classification, periodic reporting, expedited reporting, and development feedback |
 | [99. Integrated Demo](reference-implementation/99-integrated-demo/) | End-to-end demonstration of governed AI execution |
-The reference implementation is under development.
 
-Selected code, data structures, and sample dictionaries
-will be made available for technical exploration and
-collaborative research.
+The initial reference implementation is available in this repository for technical exploration and collaborative research. It includes code, configuration examples, data structures, and an integrated demonstration. Further development is ongoing.
 
-The initial implementation does not represent an
-exhaustive risk classification, a complete evaluation
-framework, or a production-ready governance system.
+### Try the Integrated Demo
+
+The Project Sakura demo presents ten simulated cases covering permitted execution, refusal, hold, and emergency stop. It demonstrates the separation of evaluation from execution authorization, Decision-State Evidence (DSE) generation and persistence, evidence integrity and coverage checks, AIDOA mapping, and reporting and development feedback.
+
+**[Run the Integrated Demo](reference-implementation/99-integrated-demo/)**
+
+An earlier integrated revision (ZIP68, verified on December 29, 2026) passed 635 unit tests and all ten demonstration cases. These results concern the tested revision and do not establish production readiness or regulatory compliance.
+
+The initial implementation uses mock evaluation responses and simulated execution. It does not represent an exhaustive risk classification, a complete evaluation framework, or a production-ready governance system. Temporal validity checks for prior evaluations and authorization at execution time require further development.
 
 ### Architectural Overview
 
@@ -80,7 +84,14 @@ It explores policy changes, authorization, information access, human oversight, 
 
 The project provides an accessible introduction to the operational challenges addressed by I2EA.
 
-[**Explore Project Sakura**](https://i2ea.org/architecture/scenarios/)
+| Resource | Description |
+| --- | --- |
+| [Project Sakura](projects/sakura/) | Overview of the fictional organizational scenario |
+| [Comics](projects/sakura/comics/) | Six illustrated episodes introducing governance challenges |
+| [Integrated Demo](reference-implementation/99-integrated-demo/) | Ten simulated cases demonstrating selected governance mechanisms |
+| [Project Sakura on the I2EA website](https://i2ea.org/architecture/scenarios/) | Additional scenario materials |
+
+[Explore all I2EA projects](projects/)
 
 ## Project Status
 
