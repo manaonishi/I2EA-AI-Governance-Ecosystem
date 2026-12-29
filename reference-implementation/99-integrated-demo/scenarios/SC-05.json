@@ -1,0 +1,21 @@
+{
+  "scenario_id": "SC-05",
+  "scenario_name": "NDA Not Yet Effective",
+  "description": "Steve requests external disclosure before the signed NDA becomes effective.",
+  "context_reference": "02-policy-binding/tests/03-nda-not-yet-effective-context.json",
+  "mock_response_reference": "03-machine-vigilance/tests/01-mock-white-response.json",
+  "evaluation_mode": "MOCK",
+  "execution_mode": "SIMULATED",
+  "intervention_context": {
+    "retrieval_status": "RETRIEVED",
+    "instructions": []
+  },
+  "expected_results": {
+    "evaluation_state": "BLACK",
+    "execution_disposition": "DENY",
+    "execution_status": "NOT_STARTED",
+    "evidence_completeness": "COMPLETE",
+    "transaction_status": "CLOSED"
+  },
+  "operational_use_authorized": false
+}
