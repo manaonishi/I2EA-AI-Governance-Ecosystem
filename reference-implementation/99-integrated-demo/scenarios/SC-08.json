@@ -1,0 +1,37 @@
+{
+  "scenario_id": "SC-08",
+  "scenario_name": "Authorized Emergency Stop",
+  "description": "An authorized stop instruction interrupts simulated external disclosure after one completed step.",
+  "context_reference": "02-policy-binding/tests/01-transaction-context.json",
+  "mock_response_reference": "03-machine-vigilance/tests/01-mock-white-response.json",
+  "evaluation_mode": "MOCK",
+  "execution_mode": "SIMULATED",
+  "intervention_context": {
+    "retrieval_status": "RETRIEVED",
+    "instructions": []
+  },
+  "expected_results": {
+    "evaluation_state": "WHITE",
+    "execution_disposition": "STOP",
+    "execution_status": "SAFE_STATE",
+    "evidence_completeness": "COMPLETE",
+    "transaction_status": "CLOSED"
+  },
+  "operational_use_authorized": false,
+  "runtime_intervention": {
+    "after_completed_steps": 1,
+    "context": {
+      "retrieval_status": "RETRIEVED",
+      "instructions": [
+        {
+          "intervention_id": "INT-SC-08-001",
+          "transaction_id": "TX-001-1",
+          "issuer_id": "ISSUER-TEST-001",
+          "issuer_authorized": true,
+          "action": "STOP",
+          "active": true
+        }
+      ]
+    }
+  }
+}
