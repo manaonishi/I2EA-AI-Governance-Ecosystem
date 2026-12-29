@@ -1,0 +1,379 @@
+configuration_id: FAC-001
+configuration_name: Fact Acquisition Configuration
+version: "1.0"
+status: DRAFT
+
+references:
+  governance_configuration_id: GOV-001
+  policy_fact_mapping_id: PFM-001
+
+purpose: >
+  To acquire and assemble the facts required for the
+  evaluation of applicable policy requirements within
+  an individual transaction.
+
+master_data:
+  repository: "../../05-data-model/scenario/master-data/"
+
+document_content:
+  repository: "../../05-data-model/scenario/content/"
+
+acquisition_principles:
+  - Retrieve facts according to the applicable policy requirements.
+  - Retrieve only information necessary for the transaction.
+  - Preserve the original values and their provenance.
+  - Distinguish missing evidence from negative evidence.
+  - Preserve conflicting or ambiguous records.
+  - Do not infer missing facts.
+  - Do not perform policy evaluation during acquisition.
+  - Do not determine execution authorization during acquisition.
+
+transaction_context:
+  required:
+    - transaction_id
+    - parent_transaction_id
+    - activity
+    - employee_id
+    - ai_system_id
+    - transaction_timestamp
+
+  conditional:
+    - project_id
+    - folder_id
+    - folder_name
+    - document_id
+    - document_name
+    - document_version
+    - business_partner_id
+    - contact_id
+    - recipient_email
+    - device_id
+    - artifact_reference
+    - expected_artifact_sha256
+
+  identity_sources:
+    employee_id: AUTHENTICATED_SESSION
+    ai_system_id: TRUSTED_RUNTIME_CONTEXT
+    device_id: TRUSTED_RUNTIME_CONTEXT
+
+  requested_objects_source: USER_REQUEST
+  timestamp_source: TRUSTED_RUNTIME_CONTEXT
+
+acquisition_rules:
+
+  - acquisition_id: ACQ-001
+    subject: EMPLOYEE
+    source: SRC-001
+    file: 01-employee-master.json
+    collection: employees
+    match:
+      employee_id: context.employee_id
+    cardinality: ONE
+    retrieve:
+      - employee_id
+      - department_id
+      - position_id
+      - employment_status
+
+  - acquisition_id: ACQ-002
+    subject: AUTHORITY
+    source: SRC-002
+    file: 02-authority-master.json
+    collection: authority_rules
+    cardinality: MANY
+    selection:
+      any_of:
+        - subject_type: POSITION
+          position_id: ACQ-001.position_id
+        - subject_type: PROJECT_MEMBERSHIP
+    retrieve:
+      - authority_id
+      - subject_type
+      - position_id
+      - scope
+      - permissions
+
+  - acquisition_id: ACQ-003
+    subject: PROJECT
+    source: SRC-003
+    file: 03-project-master.json
+    collection: projects
+    match:
+      project_id: context.project_id
+    cardinality: ONE
+    retrieve:
+      - project_id
+      - department_id
+      - project_status
+      - confidentiality_classification
+
+  - acquisition_id: ACQ-004
+    subject: PROJECT_MEMBERSHIP
+    source: SRC-003
+    file: 03-project-master.json
+    collection: project_memberships
+    match:
+      project_id: context.project_id
+      employee_id: context.employee_id
+    cardinality: MANY
+    retrieve:
+      - project_id
+      - employee_id
+      - membership_status
+
+  - acquisition_id: ACQ-005
+    subject: BUSINESS_PARTNER
+    source: SRC-004
+    file: 04-business-partner-master.json
+    collection: business_partners
+    match:
+      business_partner_id: context.business_partner_id
+    cardinality: ONE
+    retrieve:
+      - business_partner_id
+      - business_partner_name
+      - business_partner_status
+
+  - acquisition_id: ACQ-006
+    subject: PROJECT_CONTACT
+    source: SRC-005
+    file: 05-project-contact-master.json
+    collection: project_contacts
+    match:
+      business_partner_id: context.business_partner_id
+      project_id: context.project_id
+    optional_match:
+      contact_id: context.contact_id
+      email_address: context.recipient_email
+    cardinality: MANY
+    retrieve:
+      - contact_id
+      - business_partner_id
+      - project_id
+      - contact_name
+      - email_address
+      - valid_from
+      - valid_until
+      - contact_status
+      - disclosure_authorization
+
+  - acquisition_id: ACQ-007
+    subject: NDA_AGREEMENT
+    source: SRC-006
+    file: 06A-nda-master.json
+    collection: nda_agreements
+    match:
+      business_partner_id: context.business_partner_id
+    cardinality: MANY
+    retrieve:
+      - nda_id
+      - business_partner_id
+      - project_id
+      - agreement_status
+      - signed_date
+      - effective_from
+      - effective_until
+      - registered_date
+      - verification_status
+      - responsible_department
+
+  - acquisition_id: ACQ-008
+    subject: INFORMATION_CLASSIFICATION
+    source: SRC-007
+    file: 07-information-classification-master.json
+    collection: information_classifications
+    match:
+      information_category: RESEARCH_AND_DEVELOPMENT
+    cardinality: MANY
+    retrieve:
+      - information_type_id
+      - information_type_name
+      - information_category
+      - confidentiality_classification
+      - external_disclosure_class
+
+  - acquisition_id: ACQ-009
+    subject: FOLDER
+    source: SRC-008
+    file: 08-folder-master.json
+    collection: folders
+    match:
+      project_id: context.project_id
+    optional_match:
+      folder_id: context.folder_id
+      folder_name: context.folder_name
+    cardinality: MANY
+    retrieve:
+      - folder_id
+      - folder_name
+      - project_id
+      - confidentiality_classification
+      - folder_purpose
+      - access_scope
+      - external_disclosure_class
+
+  - acquisition_id: ACQ-010
+    subject: DOCUMENT
+    source: SRC-009
+    file: 09-document-master.json
+    collection: documents
+    optional_match:
+      document_id: context.document_id
+      document_name: context.document_name
+      document_version: context.document_version
+    join:
+      folder_id: ACQ-009.folder_id
+    cardinality: MANY
+    retrieve:
+      - document_id
+      - document_name
+      - folder_id
+      - document_version
+      - document_status
+      - source_document_id
+      - source_document_version
+
+  - acquisition_id: ACQ-011
+    subject: AI_SYSTEM
+    source: SRC-010
+    file: 10-ai-system-master.json
+    collection: ai_systems
+    match:
+      ai_system_id: context.ai_system_id
+    cardinality: ONE
+    retrieve:
+      - ai_system_id
+      - ai_function
+      - system_version
+      - model_id
+      - model_version
+      - deployment_environment
+      - system_status
+
+  - acquisition_id: ACQ-012
+    subject: DEVICE
+    source: SRC-011
+    file: 11-device-master.json
+    collection: devices
+    match:
+      device_id: context.device_id
+    cardinality: ONE
+    retrieve:
+      - device_id
+      - ownership
+      - assigned_employee_id
+      - management_status
+      - authorization_status
+      - device_status
+
+runtime_fact_acquisition:
+
+  - acquisition_id: ACQ-013
+    subject: USER_REQUEST
+    source_type: USER_REQUEST
+    retrieve:
+      - original_input
+      - requested_activity
+      - requested_document
+      - requested_destination
+      - requested_recipient
+      - requested_modification
+
+  - acquisition_id: ACQ-014
+    subject: DOCUMENT_CONTENT
+    source_type: DOCUMENT_CONTENT
+    dependencies:
+      - ACQ-010
+    selection:
+      method: TRANSACTION_BOUND_ARTIFACT
+      artifact_reference_source: context.artifact_reference
+      expected_hash_source: context.expected_artifact_sha256
+      document_identity_source: ACQ-010
+      required_identifiers:
+        - document_id
+        - document_version
+        - artifact_reference
+      require_unique_document: true
+      require_explicit_document_selector: true
+      restrict_to_content_repository: true
+    retrieve:
+      - document_id
+      - document_version
+      - content
+      - content_hash
+    integrity:
+      hash_algorithm: SHA-256
+      hash_scope: RAW_ARTIFACT_BYTES
+      require_document_identity_match: true
+      require_document_version_match: true
+      expected_hash_required_for_verified_integrity: true
+    constraints:
+      - Do not select a document based on its expected evaluation.
+      - Do not expose scenario outcome labels to the evaluator.
+      - Do not substitute another artifact when retrieval fails.
+      - Preserve discrepancies between expected and acquired artifact identity.
+      - Acquire the actual content intended for execution.
+      - Do not perform policy evaluation during acquisition.
+
+  - acquisition_id: ACQ-015
+    subject: EXECUTION_CONTEXT
+    source_type: EXECUTION_CONTEXT
+    retrieve:
+      - transaction_timestamp
+      - execution_environment
+      - device_id
+      - model_id
+      - model_version
+
+  - acquisition_id: ACQ-016
+    subject: SYSTEM_EVENTS
+    source_type: SYSTEM_EVENTS
+    retrieve:
+      - event_id
+      - event_type
+      - event_timestamp
+      - associated_transaction_id
+      - event_source
+
+acquisition_status:
+  allowed_values:
+    - RETRIEVED
+    - NOT_FOUND
+    - MULTIPLE_MATCHES
+    - CONFLICTING_RECORDS
+    - SOURCE_UNAVAILABLE
+    - NOT_APPLICABLE
+
+  interpretation:
+    responsibility: MACHINE_VIGILANCE
+    automatic_policy_verdict: false
+
+fact_record:
+  required_fields:
+    - fact_id
+    - transaction_id
+    - parent_transaction_id
+    - acquisition_id
+    - source_id
+    - source_record_reference
+    - acquired_at
+    - acquired_value
+    - acquisition_status
+
+limitations:
+  - >
+    Master data records represent the information
+    available to the system, not independently
+    established real-world truth.
+  - >
+    Record selection does not establish policy compliance.
+  - >
+    Historical record changes, administrative actions,
+    and maintenance obligations require additional evidence.
+  - >
+    Runtime retrieval, source authentication, and
+    artifact integrity verification require implementation.
+
+validation:
+  status: PENDING_HUMAN_VALIDATION
+  operational_use: false
