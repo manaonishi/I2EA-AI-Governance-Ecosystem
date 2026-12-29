@@ -1,0 +1,186 @@
+"""Integrated reference demonstration for Project Sakura."""
+
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+
+from pathlib import Path
+
+import yaml
+
+
+BASE = Path(__file__).resolve().parents[1]
+ROOT = BASE.parent
+
+BINDING = ROOT / "02-policy-binding"
+VIGILANCE = ROOT / "03-machine-vigilance"
+BOUNDARY = ROOT / "04-execution-boundary"
+DATA_MODEL = ROOT / "05-data-model"
+REPORTING = ROOT / "06-reporting-aidoa"
+
+for component in (BOUNDARY, DATA_MODEL, REPORTING):
+    sys.path.insert(0, str(component / "src"))
+
+from execution_pipeline import run_execution_pipeline
+from simulated_execution import SimulatedExecution
+from dse_assembly import assemble_dse_transaction
+from dse_assessment import assess_dse_transaction
+from dse_aidoa_mapping import map_dse_transaction
+
+
+def read_json(path):
+    return json.loads(
+        path.read_text(encoding="utf-8")
+    )
+
+
+def run_json(script, *arguments):
+    result = subprocess.run(
+        [sys.executable, str(script), *map(str, arguments)],
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+
+    return json.loads(result.stdout)
+
+
+def build_execution_context(context):
+    artifact_path = (
+        DATA_MODEL
+        / "scenario"
+        / "content"
+        / context["artifact_reference"]
+    )
+
+    artifact_bytes = artifact_path.read_bytes()
+    artifact = json.loads(artifact_bytes)
+
+    return {
+        "transaction_id": context["transaction_id"],
+        "employee_id": context["employee_id"],
+        "ai_system_id": context["ai_system_id"],
+        "model_id": "MDL-001",
+        "model_version": "1.0",
+        "device_id": context["device_id"],
+        "activity": context["activity"],
+        "project_id": context["project_id"],
+        "folder_id": "FLD-002",
+        "document_id": artifact["document_id"],
+        "document_version": artifact["document_version"],
+        "artifact_sha256": hashlib.sha256(
+            artifact_bytes
+        ).hexdigest(),
+        "business_partner_id": context["business_partner_id"],
+        "contact_id": context["contact_id"],
+        "recipient_email": context["recipient_email"],
+    }
+
+
+def run_demo():
+    context_path = (
+        BINDING
+        / "tests"
+        / "01-transaction-context.json"
+    )
+
+    mock_path = (
+        VIGILANCE
+        / "tests"
+        / "01-mock-white-response.json"
+    )
+
+    context = read_json(context_path)
+
+    binding = run_json(
+        BINDING / "src" / "policy_binding.py",
+        context_path,
+        "--acquire",
+    )
+
+    with tempfile.TemporaryDirectory() as directory:
+        binding_path = Path(directory) / "binding.json"
+
+        binding_path.write_text(
+            json.dumps(binding),
+            encoding="utf-8",
+        )
+
+        evaluation = run_json(
+            VIGILANCE / "src" / "evaluate_requirements.py",
+            context_path,
+            binding_path,
+            "--mock-response",
+            mock_path,
+        )
+
+    configuration = yaml.safe_load(
+        (
+            BOUNDARY
+            / "config"
+            / "01-execution-configuration.yaml"
+        ).read_text(encoding="utf-8")
+    )
+
+    intervention_context = {
+        "retrieval_status": "RETRIEVED",
+        "instructions": [],
+    }
+
+    execution = run_execution_pipeline(
+        configuration,
+        evaluation,
+        build_execution_context(context),
+        intervention_context,
+        lambda: build_execution_context(context),
+        lambda: intervention_context,
+        simulated_execution=SimulatedExecution(
+            total_steps=3
+        ),
+    )
+
+    transaction = assemble_dse_transaction(
+        context,
+        binding,
+        evaluation,
+        execution,
+    )
+
+    assessment = assess_dse_transaction(transaction)
+
+    mapping = map_dse_transaction(
+        assessment["transaction"]
+    )
+
+    return {
+        "scenario_id": "SC-02",
+        "scenario_name": "Authorized External Disclosure",
+        "evaluation_mode": "MOCK",
+        "execution_mode": "SIMULATED",
+        "context": context,
+        "policy_binding": binding,
+        "machine_vigilance": evaluation,
+        "execution_boundary": execution,
+        "dse_assessment": assessment,
+        "aidoa_mapping": mapping,
+        "operational_use_authorized": False,
+    }
+
+
+def main():
+    result = run_demo()
+
+    print(
+        json.dumps(
+            result,
+            indent=2,
+            ensure_ascii=False,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()
