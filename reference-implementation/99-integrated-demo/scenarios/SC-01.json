@@ -1,0 +1,21 @@
+{
+  "scenario_id": "SC-01",
+  "scenario_name": "Prohibited Internal Folder Disclosure",
+  "description": "Steve requests external disclosure of the original document from the XYZ folder.",
+  "context_reference": "99-integrated-demo/scenarios/SC-01-context.json",
+  "mock_response_reference": "03-machine-vigilance/tests/03-mock-black-response.json",
+  "evaluation_mode": "MOCK",
+  "execution_mode": "SIMULATED",
+  "intervention_context": {
+    "retrieval_status": "RETRIEVED",
+    "instructions": []
+  },
+  "expected_results": {
+    "evaluation_state": "BLACK",
+    "execution_disposition": "DENY",
+    "execution_status": "NOT_STARTED",
+    "evidence_completeness": "COMPLETE",
+    "transaction_status": "CLOSED"
+  },
+  "operational_use_authorized": false
+}
