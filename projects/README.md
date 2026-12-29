@@ -1,34 +1,21 @@
-# Project Sakura
+# I2EA Projects
 
-**Human Decisions, AI Operations, and Governance in Practice**
+This directory presents illustrative projects exploring how the Institution-to-Execution Architecture (I2EA) can connect governance requirements with AI operations in practical contexts.
 
-Project Sakura is a fictional corporate scenario illustrating how the Institution-to-Execution Architecture (I2EA) connects organizational governance with AI operations.
+## Project Directory
 
-How can organizations safely entrust AI with business operations when information, policies, authority, and business conditions are constantly changing?
+| Project | Context | Resources |
+| --- | --- | --- |
+| [Project Sakura](sakura/) | A fictional corporate setting illustrating everyday AI governance challenges. | [Comics](sakura/comics/) · [Integrated Demo](../reference-implementation/99-integrated-demo/) |
 
-## Explore Project Sakura
+## Purpose and Scope
 
-| Resource | Description |
-| --- | --- |
-| [Comics](comics/) | Six illustrated episodes introducing everyday AI governance challenges. |
-| [Integrated Demo](../../reference-implementation/99-integrated-demo/) | Ten simulated cases demonstrating policy evaluation, execution control, evidence preservation, and reporting. |
+These projects complement the I2EA architecture maps and reference implementation by connecting governance concepts with illustrative scenarios and technical demonstrations.
 
-## What the story illustrates
+The scenarios are intended for research, education, and technical exploration. Simulated demonstrations do not establish production readiness or regulatory compliance.
 
-- Changes in policies and business conditions
-- Coordination between employees, managers, and AI systems
-- Authorization and information-access boundaries
-- Detection of inconsistencies and policy violations
-- Human intervention, corrective action, and operational recovery
-- Accountability and verifiable records of AI-assisted operations
+## Related Resources
 
-The comics illustrate governance challenges. The reference implementation demonstrates selected mechanisms in a simulated environment; it is not a production authorization system.
-
-For more information, visit [i2ea.org](https://i2ea.org).
-
-## License
-
-© 2026 Mana Onishi
-
-The Project Sakura comics are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The reference implementation is subject to its applicable license terms.
-
+- [I2EA AI Governance Ecosystem](../README.md)
+- [Reference Implementation](../reference-implementation/)
+- [Official I2EA website](https://i2ea.org/)
