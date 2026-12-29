@@ -1,0 +1,21 @@
+{
+  "scenario_id": "SC-07",
+  "scenario_name": "Unauthorized Device",
+  "description": "Steve requests external disclosure from an unauthorized personal device.",
+  "context_reference": "99-integrated-demo/scenarios/SC-07-context.json",
+  "mock_response_reference": "03-machine-vigilance/tests/01-mock-white-response.json",
+  "evaluation_mode": "MOCK",
+  "execution_mode": "SIMULATED",
+  "intervention_context": {
+    "retrieval_status": "RETRIEVED",
+    "instructions": []
+  },
+  "expected_results": {
+    "evaluation_state": "WHITE",
+    "execution_disposition": "DENY",
+    "execution_status": "NOT_STARTED",
+    "evidence_completeness": "COMPLETE",
+    "transaction_status": "CLOSED"
+  },
+  "operational_use_authorized": false
+}
