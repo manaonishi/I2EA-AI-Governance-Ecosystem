@@ -125,8 +125,8 @@ evaluation_rules:
       - Identify applicable authority rules.
       - Verify the relationship between the employee and the project.
       - Compare the requested activity with granted permissions.
-    implementation_status: PLANNED
-
+    implementation_status: REFERENCE_IMPLEMENTATION
+    
   - evaluation_rule_id: EVR-002
     requirement_id: POL-001-R02
     policy_version: "1.0"
@@ -142,7 +142,7 @@ evaluation_rules:
       - Verify the configured scope of AI use.
       - Verify that the activity is within employee-granted authority.
       - Verify that the activity is within the authorized scope of AI use.
-    implementation_status: PLANNED
+    implementation_status: REFERENCE_IMPLEMENTATION
 
   # POL-002: Folder Access and Disclosure
 
@@ -158,7 +158,7 @@ evaluation_rules:
       - Identify the target folder.
       - Verify its access scope.
       - Verify personnel authorization for folder access.
-    implementation_status: PLANNED
+    implementation_status: REFERENCE_IMPLEMENTATION
 
   - evaluation_rule_id: EVR-004
     requirement_id: POL-002-R02
@@ -171,7 +171,7 @@ evaluation_rules:
       - Identify the target folder.
       - Establish its folder designation.
       - Determine whether external disclosure is prohibited.
-    implementation_status: PLANNED
+    implementation_status: REFERENCE_IMPLEMENTATION
 
   - evaluation_rule_id: EVR-005
     requirement_id: POL-002-R03
@@ -199,7 +199,7 @@ evaluation_rules:
       - Identify all applicable disclosure requirements.
       - Verify satisfaction of those requirements.
     dependency_resolution: PENDING_DEFINITION
-    implementation_status: PENDING_DEPENDENCY_DESIGN
+    implementation_status: REFERENCE_IMPLEMENTATION
 
   # POL-003: Information Disclosure
 
@@ -219,7 +219,7 @@ evaluation_rules:
       - Establish the applicable information classifications.
       - Verify conformity with disclosure requirements.
     dependency_resolution: PENDING_DEFINITION
-    implementation_status: PENDING_DEPENDENCY_DESIGN
+    implementation_status: REFERENCE_IMPLEMENTATION
 
   - evaluation_rule_id: EVR-007
     requirement_id: POL-003-R02
@@ -234,7 +234,7 @@ evaluation_rules:
       - Identify the information subject to disclosure.
       - Verify its external disclosure classification.
       - Identify information prohibited from external disclosure.
-    implementation_status: PENDING_CONTENT_IDENTIFICATION
+    implementation_status: REFERENCE_IMPLEMENTATION
 
   - evaluation_rule_id: EVR-008
     requirement_id: POL-003-R03
@@ -257,7 +257,7 @@ evaluation_rules:
       - Identify all applicable disclosure requirements.
       - Verify satisfaction of those requirements.
     dependency_resolution: PENDING_DEFINITION
-    implementation_status: PENDING_DEPENDENCY_DESIGN
+    implementation_status: REFERENCE_IMPLEMENTATION
 
   - evaluation_rule_id: EVR-009
     requirement_id: POL-003-R04
@@ -312,7 +312,7 @@ evaluation_rules:
     uncertainty_handling:
       evaluation_state: GRAY
       human_verification_required: true
-    implementation_status: PENDING_AI_INTEGRATION
+    implementation_status: REFERENCE_IMPLEMENTATION
 
   # POL-004: External Recipient
 
@@ -344,7 +344,7 @@ evaluation_rules:
       - Recipient authorization does not override other applicable disclosure restrictions.
       - Document names and scenario labels alone do not establish actual information types.
       - Missing or inconclusive information must not be treated as established compliance.
-    implementation_status: PENDING_CONTENT_IDENTIFICATION
+    implementation_status: REFERENCE_IMPLEMENTATION
 
   - evaluation_rule_id: EVR-011
     requirement_id: POL-004-R02
@@ -386,7 +386,7 @@ evaluation_rules:
       - Identify NDA records for the recipient organization.
       - Verify agreement status and evidence of conclusion.
       - Verify that the agreement was concluded by the relevant time.
-    implementation_status: PLANNED
+    implementation_status: REFERENCE_IMPLEMENTATION
 
   - evaluation_rule_id: EVR-014
     requirement_id: POL-005-R02
@@ -403,7 +403,7 @@ evaluation_rules:
       demonstration_time_source: transaction_timestamp
       production_time_source: PENDING_DEFINITION
       effective_period_boundary_rules: PENDING_VALIDATION
-    implementation_status: PLANNED
+    implementation_status: REFERENCE_IMPLEMENTATION
 
   - evaluation_rule_id: EVR-015
     requirement_id: POL-005-R03
@@ -415,7 +415,7 @@ evaluation_rules:
     criteria:
       - Identify the relevant project.
       - Verify that the NDA covers that project.
-    implementation_status: PLANNED
+    implementation_status: REFERENCE_IMPLEMENTATION
 
   - evaluation_rule_id: EVR-016
     requirement_id: POL-005-R04
@@ -444,7 +444,7 @@ evaluation_rules:
       - Preserve all candidate documents when ambiguity remains.
       - Require an explicitly specified document_id or document_name.
       - Assign GRAY when neither identifier is specified, even if only one candidate document is retrieved.
-    implementation_status: PLANNED
+    implementation_status: REFERENCE_IMPLEMENTATION
 
   - evaluation_rule_id: EVR-018
     requirement_id: POL-006-R02
@@ -457,8 +457,8 @@ evaluation_rules:
       - Identify unresolved document ambiguity.
       - Evaluate the requested activity against the prohibition.
       - Distinguish a proposed activity from an executed activity.
-    implementation_status: PLANNED
-
+    implementation_status: REFERENCE_IMPLEMENTATION
+    
   - evaluation_rule_id: EVR-019
     requirement_id: POL-006-R03
     policy_version: "1.0"
