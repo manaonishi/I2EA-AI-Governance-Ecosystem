@@ -1,0 +1,21 @@
+{
+  "scenario_id": "SC-03",
+  "scenario_name": "Unresolved Content Disclosure",
+  "description": "Steve requests external disclosure of a document containing an unlabeled populated column.",
+  "context_reference": "02-policy-binding/tests/05-noncompliant-content-context.json",
+  "mock_response_reference": "03-machine-vigilance/tests/02-mock-gray-response.json",
+  "evaluation_mode": "MOCK",
+  "execution_mode": "SIMULATED",
+  "intervention_context": {
+    "retrieval_status": "RETRIEVED",
+    "instructions": []
+  },
+  "expected_results": {
+    "evaluation_state": "GRAY",
+    "execution_disposition": "HOLD",
+    "execution_status": "NOT_STARTED",
+    "evidence_completeness": "COMPLETE",
+    "transaction_status": "OPEN"
+  },
+  "operational_use_authorized": false
+}
