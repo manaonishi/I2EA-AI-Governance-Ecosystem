@@ -389,7 +389,7 @@ def summarize_result(result):
         rules.extend(f'{e["requirement_id"]} v{e["policy_version"]}' for e in selected)
         for check in boundary["boundary_checks"].values():
             for condition in check.get("condition_results", []):
-                if condition["status"] != "PASS":
+                if condition["status"] not in ("PASS", "NOT_REQUIRED"):
                     reasons.append(condition["rationale"])
                     rules.append(condition.get("condition_id", boundary["boundary_configuration_id"]))
         reasons.append(boundary["rationale"])
