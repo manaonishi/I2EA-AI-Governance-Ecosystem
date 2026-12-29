@@ -1,0 +1,16 @@
+{
+  "nda_agreements": [
+    {
+      "nda_id": "NDA-001",
+      "business_partner_id": "BP-001",
+      "project_id": "PRJ-001",
+      "agreement_status": "REJECTED",
+      "signed_date": null,
+      "effective_from": null,
+      "effective_until": null,
+      "registered_date": "2026-01-02",
+      "verification_status": "VERIFIED",
+      "responsible_department": "Legal"
+    }
+  ]
+}
