@@ -64,7 +64,7 @@ The Project Sakura demo presents ten simulated cases covering permitted executio
 
 **[Run the Integrated Demo](reference-implementation/99-integrated-demo/)**
 
-An earlier integrated revision (ZIP68, verified on December 29, 2026) passed 635 unit tests and all ten demonstration cases. These results concern the tested revision and do not establish production readiness or regulatory compliance.
+As of December 29, 2026, the reference implementation passed 635 unit tests and all ten demonstration cases. These results concern the tested revision and do not establish production readiness or regulatory compliance.
 
 The initial implementation uses mock evaluation responses and simulated execution. It does not represent an exhaustive risk classification, a complete evaluation framework, or a production-ready governance system. Temporal validity checks for prior evaluations and authorization at execution time require further development.
 
