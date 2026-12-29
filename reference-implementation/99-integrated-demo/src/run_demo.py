@@ -141,16 +141,26 @@ def run_demo(scenario_id="SC-02"):
 
     intervention_context = scenario["intervention_context"]
 
+    simulated_execution = SimulatedExecution(total_steps=3)
+
+    def provide_intervention_context():
+        runtime_intervention = scenario.get("runtime_intervention")
+        if (
+            runtime_intervention is not None
+            and simulated_execution.completed_steps
+            >= runtime_intervention["after_completed_steps"]
+        ):
+            return runtime_intervention["context"]
+        return intervention_context
+
     execution = run_execution_pipeline(
         configuration,
         evaluation,
         build_execution_context(context),
         intervention_context,
         lambda: build_execution_context(context),
-        lambda: intervention_context,
-        simulated_execution=SimulatedExecution(
-            total_steps=3
-        ),
+        provide_intervention_context,
+        simulated_execution=simulated_execution,
     )
 
     transaction = assemble_dse_transaction(
