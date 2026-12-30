@@ -89,6 +89,7 @@ The project provides an accessible introduction to the operational challenges ad
 | [Project Sakura](projects/sakura/) | Overview of the fictional organizational scenario |
 | [Comics](projects/sakura/comics/) | Six illustrated episodes introducing governance challenges |
 | [Integrated Demo](reference-implementation/99-integrated-demo/) | Ten simulated cases demonstrating selected governance mechanisms |
+| [Interactive Demos](https://i2ea.org/interactive%20demos/) | Three browser-based interactive demonstrations featuring Steve, Rachel, and Sophia |
 | [Project Sakura on the I2EA website](https://i2ea.org/architecture/scenarios/) | Additional scenario materials |
 
 [Explore all I2EA projects](projects/)
